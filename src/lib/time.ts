@@ -3,7 +3,7 @@
  * are stored as absolute instants (timestamptz); these helpers convert to and
  * from the studio's wall clock. Shared by server and client so both agree.
  */
-import { addDays as addDaysFns, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 export const STUDIO_TZ = process.env.NEXT_PUBLIC_STUDIO_TZ || "Asia/Kolkata";
@@ -29,7 +29,11 @@ export function todayInStudio(now = new Date()): string {
 
 /** Add days to a "YYYY-MM-DD" date string. */
 export function addDays(date: string, days: number): string {
-  return addDaysFns(parseISO(date), days).toISOString().slice(0, 10);
+  // Plain calendar maths in UTC: parsing "YYYY-MM-DD" as local time would
+  // shift the day on machines east of UTC.
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 /** ISO weekday of a "YYYY-MM-DD" date: 1 = Monday ... 7 = Sunday */
@@ -66,5 +70,6 @@ export function formatTimestamp(d: Date | string): string {
 }
 
 export function daysBetween(from: string, to: string): number {
-  return Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000);
+  const ms = (s: string) => new Date(s + "T00:00:00Z").getTime();
+  return Math.round((ms(to) - ms(from)) / 86_400_000);
 }
