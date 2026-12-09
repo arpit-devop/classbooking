@@ -1,0 +1,75 @@
+import { z } from "zod";
+import { bookingStatus, colorKey } from "./db/schema";
+import { SORTS } from "./services/booking-search";
+
+const id = z.coerce.number().int().positive();
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date");
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a HH:mm time");
+const duration = z.coerce.number().int().min(5, "At least 5 minutes").max(600, "At most 600 minutes");
+const capacity = z.coerce.number().int().min(1, "At least 1 spot").max(500, "At most 500 spots");
+
+export const classInput = z.object({
+  title: z.string().trim().min(1, "Give the class a title").max(120),
+  description: z.string().trim().max(2000).default(""),
+  discipline: z.string().trim().min(1, "Give the class a discipline").max(60),
+  colorKey: z.enum(colorKey.enumValues),
+  defaultDurationMin: duration,
+  defaultCapacity: capacity,
+});
+
+export const sessionInput = z.object({
+  date: isoDate,
+  time: hhmm,
+  durationMin: duration.optional(),
+  capacity: capacity.optional(),
+  roomId: id,
+  primaryInstructorId: id,
+});
+
+export const sessionUpdate = sessionInput
+  .partial()
+  .refine((v) => !v.date === !v.time, "Change the date and time together");
+
+export const generateInput = z.object({
+  primaryInstructorId: id,
+  roomId: id,
+  weekdays: z.array(z.number().int().min(1).max(7)).min(1, "Pick at least one weekday"),
+  time: hhmm,
+  durationMin: duration.optional(),
+  capacity: capacity.optional(),
+  fromDate: isoDate,
+  toDate: isoDate,
+});
+
+export const memberInput = z.object({
+  name: z.string().trim().min(1, "Enter a name").max(120),
+  email: z.email("Enter a valid email"),
+  membershipExpiresOn: isoDate,
+});
+
+export const bookingInput = z.object({ sessionId: id, memberId: id });
+export const noteInput = z.object({ note: z.string().trim().min(1, "Write a note").max(2000) });
+export const cancelInput = z.object({ note: z.string().trim().max(2000).optional() });
+export const coInstructorInput = z.object({ instructorId: id });
+
+export const bookingQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  classId: id.optional(),
+  sessionId: id.optional(),
+  status: z.enum(bookingStatus.enumValues).optional(),
+  sort: z.enum(SORTS).optional(),
+  dir: z.enum(["asc", "desc"]).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  pageSize: z.coerce.number().int().min(5).max(100).optional(),
+});
+
+/** Turn URLSearchParams / Next searchParams into a plain object, dropping empty values. */
+export function queryObject(params: URLSearchParams | Record<string, string | string[] | undefined>) {
+  const entries =
+    params instanceof URLSearchParams ? [...params.entries()] : Object.entries(params);
+  return Object.fromEntries(
+    entries
+      .map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])
+      .filter(([, v]) => v !== undefined && v !== ""),
+  );
+}
