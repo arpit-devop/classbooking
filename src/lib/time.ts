@@ -1,0 +1,70 @@
+/**
+ * All studio-facing dates and times are interpreted in one timezone. Sessions
+ * are stored as absolute instants (timestamptz); these helpers convert to and
+ * from the studio's wall clock. Shared by server and client so both agree.
+ */
+import { addDays as addDaysFns, parseISO } from "date-fns";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
+
+export const STUDIO_TZ = process.env.NEXT_PUBLIC_STUDIO_TZ || "Asia/Kolkata";
+
+/** "2026-12-09" + "18:30" in the studio timezone -> absolute Date */
+export function studioInstant(date: string, time: string): Date {
+  return fromZonedTime(`${date}T${time}:00`, STUDIO_TZ);
+}
+
+/** Studio-local calendar date, "YYYY-MM-DD" */
+export function studioDate(d: Date): string {
+  return formatInTimeZone(d, STUDIO_TZ, "yyyy-MM-dd");
+}
+
+/** Studio-local wall time, "HH:mm" */
+export function studioTime(d: Date): string {
+  return formatInTimeZone(d, STUDIO_TZ, "HH:mm");
+}
+
+export function todayInStudio(now = new Date()): string {
+  return studioDate(now);
+}
+
+/** Add days to a "YYYY-MM-DD" date string. */
+export function addDays(date: string, days: number): string {
+  return addDaysFns(parseISO(date), days).toISOString().slice(0, 10);
+}
+
+/** ISO weekday of a "YYYY-MM-DD" date: 1 = Monday ... 7 = Sunday */
+export function isoWeekday(date: string): number {
+  const d = parseISO(date + "T00:00:00Z").getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+/** "Tue 21 Jan · 18:30" */
+export function formatSessionStart(d: Date | string): string {
+  return formatInTimeZone(new Date(d), STUDIO_TZ, "EEE d MMM · HH:mm");
+}
+
+/** "Tue 21 Jan" */
+export function formatDay(d: Date | string): string {
+  return formatInTimeZone(new Date(d), STUDIO_TZ, "EEE d MMM");
+}
+
+/** "21 Jan 2026" for a plain date string */
+export function formatPlainDate(date: string): string {
+  return formatInTimeZone(parseISO(date + "T12:00:00Z"), "UTC", "d MMM yyyy");
+}
+
+/** "18:30–19:30" */
+export function formatTimeRange(start: Date | string, durationMin: number): string {
+  const s = new Date(start);
+  const e = new Date(s.getTime() + durationMin * 60_000);
+  return `${studioTime(s)}–${studioTime(e)}`;
+}
+
+/** "9 Dec, 14:05" for event timestamps */
+export function formatTimestamp(d: Date | string): string {
+  return formatInTimeZone(new Date(d), STUDIO_TZ, "d MMM yyyy, HH:mm");
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000);
+}

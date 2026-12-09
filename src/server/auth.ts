@@ -1,0 +1,68 @@
+import "server-only";
+import bcrypt from "bcryptjs";
+import { and, eq, gt, lt } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
+import { getDb, type Db } from "./db";
+import { authSessions, users } from "./db/schema";
+import type { Actor } from "./actor";
+import { unauthorized } from "./errors";
+
+export const SESSION_COOKIE = "sb_session";
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+let dummyHash: string | undefined;
+
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+export async function hashPassword(password: string) {
+  return bcrypt.hash(password, 10);
+}
+
+/** Returns the new session token, or null when the credentials don't match. */
+export async function login(db: Db, email: string, password: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email.trim().toLowerCase()));
+  // Compare against a dummy hash when the user doesn't exist so timing doesn't reveal it.
+  dummyHash ??= await bcrypt.hash("not-a-real-password", 10);
+  const ok = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
+  if (!user || !ok) return null;
+
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  await db.insert(authSessions).values({ tokenHash: sha256(token), userId: user.id, expiresAt });
+  // Opportunistic cleanup of this user's expired sessions.
+  await db
+    .delete(authSessions)
+    .where(and(eq(authSessions.userId, user.id), lt(authSessions.expiresAt, new Date())));
+  return { token, expiresAt };
+}
+
+export async function logout(db: Db, token: string) {
+  await db.delete(authSessions).where(eq(authSessions.tokenHash, sha256(token)));
+}
+
+export async function actorFromToken(db: Db, token: string): Promise<Actor | null> {
+  const [row] = await db
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .from(authSessions)
+    .innerJoin(users, eq(users.id, authSessions.userId))
+    .where(and(eq(authSessions.tokenHash, sha256(token)), gt(authSessions.expiresAt, new Date())));
+  return row ?? null;
+}
+
+/** The signed-in user for this request, or null. Memoised per request. */
+export const getActor = cache(async (): Promise<Actor | null> => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  return actorFromToken(getDb(), token);
+});
+
+export async function requireActor(): Promise<Actor> {
+  const actor = await getActor();
+  if (!actor) throw unauthorized();
+  return actor;
+}
