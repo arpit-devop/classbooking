@@ -18,7 +18,7 @@ function alertingWhere() {
   return and(
     lte(members.membershipExpiresOn, cutoff),
     sql`not exists (select 1 from member_alert_dismissals d
-      where d.member_id = ${members.id} and d.dismissed_for_expiry = ${members.membershipExpiresOn})`,
+      where d.member_id = "members"."id" and d.dismissed_for_expiry = "members"."membership_expires_on")`,
   );
 }
 

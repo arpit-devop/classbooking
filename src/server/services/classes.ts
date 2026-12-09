@@ -4,6 +4,10 @@ import type { DbOrTx } from "../db";
 import { classes, type ColorKey } from "../db/schema";
 import { notFound } from "../errors";
 
+// Written out in full: Drizzle leaves columns unqualified in a join-less query,
+// and an unqualified "id" inside these subqueries would bind to sessions.id.
+const CLASS_ID = sql.raw(`"classes"."id"`);
+
 export type ClassInput = {
   title: string;
   description: string;
@@ -29,8 +33,8 @@ export async function listClasses(db: DbOrTx, opts: { includeArchived?: boolean 
       defaultCapacity: classes.defaultCapacity,
       archivedAt: classes.archivedAt,
       upcomingSessions: sql<number>`(
-        select count(*)::int from sessions s where s.class_id = ${classes.id} and s.starts_at > now())`,
-      totalSessions: sql<number>`(select count(*)::int from sessions s where s.class_id = ${classes.id})`,
+        select count(*)::int from sessions s where s.class_id = ${CLASS_ID} and s.starts_at > now())`,
+      totalSessions: sql<number>`(select count(*)::int from sessions s where s.class_id = ${CLASS_ID})`,
       fillRate: sql<number | null>`(
         select round(avg(least(1.0, coalesce(b.taken, 0)::numeric / s.capacity)) * 100)::int
         from sessions s
@@ -38,7 +42,7 @@ export async function listClasses(db: DbOrTx, opts: { includeArchived?: boolean 
           select count(*) as taken from bookings b
           where b.session_id = s.id and b.status in ('booked', 'attended', 'no_show')
         ) b on true
-        where s.class_id = ${classes.id})`,
+        where s.class_id = ${CLASS_ID})`,
     })
     .from(classes)
     .where(opts.includeArchived ? undefined : isNull(classes.archivedAt))

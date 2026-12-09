@@ -38,7 +38,7 @@ export async function listMembers(
         membershipExpiresOn: members.membershipExpiresOn,
         activeBookings: sql<number>`(select count(*)::int from bookings b
           join sessions s on s.id = b.session_id
-          where b.member_id = ${members.id} and b.status in ('booked', 'waitlisted') and s.starts_at > now())`,
+          where b.member_id = "members"."id" and b.status in ('booked', 'waitlisted') and s.starts_at > now())`,
       })
       .from(members)
       .where(where)

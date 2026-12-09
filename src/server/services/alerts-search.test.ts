@@ -81,3 +81,16 @@ describe("dashboard", () => {
     expect((await getDashboard(db, f.omar)).bookingsToday).toBe(0);
   });
 });
+
+describe("correlated subqueries in join-less lists", () => {
+  it("counts per class and per member, not per some other row", async () => {
+    const { listClasses } = await import("./classes");
+    const { listMembers } = await import("./members");
+    await createBooking(db, f.staff, { sessionId: f.session.id, memberId: f.m[1].id });
+    const [cls] = await listClasses(db);
+    expect(cls).toMatchObject({ upcomingSessions: 1, totalSessions: 1, fillRate: 50 });
+    const { items } = await listMembers(db, f.staff, {});
+    expect(items.find((m) => m.name === "Bilal")?.activeBookings).toBe(1);
+    expect(items.find((m) => m.name === "Asha")?.activeBookings).toBe(0);
+  });
+});
