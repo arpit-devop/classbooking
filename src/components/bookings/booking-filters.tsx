@@ -64,7 +64,7 @@ export function ClassSessionFilters({
         aria-label="Filter by class"
         value={classId}
         onChange={(e) => update({ classId: e.target.value || null, sessionId: null })}
-        className="h-11 w-auto rounded-full border border-border bg-surface"
+        className="h-11 w-auto min-w-44 rounded-full border border-border bg-surface"
       >
         <option value="">All classes</option>
         {classes.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
