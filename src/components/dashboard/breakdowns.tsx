@@ -33,11 +33,17 @@ export function StatusBreakdown({ rows }: { rows: { status: string; n: number }[
   );
 }
 
-export function ClassBreakdown({ rows }: { rows: { class_id: number; title: string; color_key: string; n: number }[] }) {
+export function ClassBreakdown({
+  rows,
+  twoColumn,
+}: {
+  rows: { class_id: number; title: string; color_key: string; n: number }[];
+  twoColumn?: boolean;
+}) {
   const max = Math.max(1, ...rows.map((r) => r.n));
   if (!rows.length) return <p className="text-small text-ink-muted">No bookings yet.</p>;
   return (
-    <ol className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+    <ol className={cn("grid gap-x-10 gap-y-3.5", twoColumn && "sm:grid-cols-2")}>
       {rows.map((r) => (
         <li key={r.class_id}>
           <Link href={`/bookings?classId=${r.class_id}`} className="group block">

@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <!-- Static copy of LogoMark for the browser tab; values from tokens.css (accent, accent-ink). -->
-  <circle cx="20" cy="20" r="20" fill="#ffa26b"/>
-  <g fill="none" stroke="#4a2412" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10.5 10.5 L20 18 L29.5 10.5" stroke-width="3"/>
-    <path d="M20 17 V25" stroke-width="3.6"/>
-    <path d="M13.5 32.5 L20 25 L26.5 32.5" stroke-width="3"/>
-  </g>
-  <circle cx="20" cy="10.6" r="3.6" fill="#4a2412"/>
+  <!-- Static copy of LogoMark for the browser tab; values from tokens.css (accent, accent-ink, ink-on-shell). -->
+  <rect width="40" height="40" rx="12" fill="#ffa26b"/>
+  <rect x="6.6" y="7.5" width="6.6" height="15" rx="3.3" fill="#4a2412" transform="rotate(-30 9.9 15)"/>
+  <rect x="26.8" y="7.5" width="6.6" height="15" rx="3.3" fill="#4a2412" transform="rotate(30 30.1 15)"/>
+  <rect x="15.8" y="17" width="8.4" height="17" rx="4.2" fill="#4a2412"/>
+  <circle cx="20" cy="10.5" r="4.4" fill="#ffffff"/>
 </svg>

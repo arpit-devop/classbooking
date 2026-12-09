@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
-import { YogaScene } from "@/components/brand/yoga-scene";
 import { getActor } from "@/server/auth";
 import { LoginForm } from "./login-form";
 
@@ -16,7 +15,14 @@ export default async function LoginPage() {
             <LogoMark size={40} />
             <span className="text-h3">Studio Booking</span>
           </div>
-          <YogaScene className="page-enter w-full max-w-md self-center" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG illustration, nothing to optimise */}
+          <img
+            src="/illustrations/yoga-studio.svg"
+            alt="An instructor holding tree pose in a sunlit studio arch"
+            width={480}
+            height={360}
+            className="page-enter w-full max-w-md self-center"
+          />
           <div>
             <p className="text-overline text-ink-on-shell-muted">Replaces the sign-up sheet and the binder</p>
             <h1 className="text-h1 mt-2">Every spot filled, every class on time.</h1>

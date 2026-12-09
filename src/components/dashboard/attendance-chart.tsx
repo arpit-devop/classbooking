@@ -69,7 +69,7 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
           </tbody>
         </table>
       ) : (
-        <div className="relative mt-6 flex min-h-72 flex-1 items-end justify-between gap-2" aria-hidden>
+        <div className="relative mt-6 flex h-56 flex-1 items-end justify-between gap-2" aria-hidden>
           {[0.25, 0.5, 0.75, 1].map((f) => (
             <div
               key={f}
@@ -84,15 +84,15 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
               <div key={w.week} className="relative z-10 flex h-full flex-1 flex-col items-center justify-end gap-2">
                 <div
                   className={cn(
-                    "bar-grow flex w-10 max-w-full flex-col items-center rounded-full pt-1",
+                    "bar-grow flex w-9 max-w-full flex-col items-center rounded-full pt-1",
                     current ? "bg-ink-on-primary" : "bg-ink-on-primary/35",
                   )}
                   style={{
-                    height: `max(44px, calc(${pct} * (100% - 28px)))`,
+                    height: `max(40px, calc(${pct} * (100% - 28px)))`,
                     animationDelay: `calc(200ms + var(--stagger) * ${i})`,
                   }}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-caption font-bold tabular text-ink-on-primary">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-caption font-bold tabular text-ink-on-primary">
                     {w.attended}
                   </span>
                 </div>
