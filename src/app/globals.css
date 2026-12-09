@@ -1,26 +1,110 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Expose the design tokens (src/styles/tokens.css) as Tailwind utilities:
+   bg-surface, text-ink-muted, rounded-lg, ... Values always come from the
+   CSS variables, so the dark theme needs no component changes. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-shell: var(--shell);
+  --color-ink-on-shell: var(--ink-on-shell);
+  --color-ink-on-shell-muted: var(--ink-on-shell-muted);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-ink-on-primary: var(--ink-on-primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-tint: var(--primary-tint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-on-tint: var(--accent-on-tint);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-notify: var(--notify);
+  --color-neutral-tint: var(--neutral-tint);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-cat-mint: var(--cat-mint);
+  --color-cat-mint-vivid: var(--cat-mint-vivid);
+  --color-cat-peach: var(--cat-peach);
+  --color-cat-peach-vivid: var(--cat-peach-vivid);
+  --color-cat-rose: var(--cat-rose);
+  --color-cat-rose-vivid: var(--cat-rose-vivid);
+  --color-cat-lilac: var(--cat-lilac);
+  --color-cat-lilac-vivid: var(--cat-lilac-vivid);
+  --color-cat-lime: var(--cat-lime);
+  --color-cat-lime-vivid: var(--cat-lime-vivid);
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+}
+@theme {
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--canvas); color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+/* tokens.css names the family literally; next/font serves it under its own name. */
+.text-stat, .text-h1, .text-h2, .text-h3, .text-body, .text-small, .text-caption, .text-overline {
+  font-family: inherit;
+}
+.text-overline { text-transform: uppercase; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; }
+
+.hatch { background-image: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 7px); }
+
+/* ---------- Motion (see design system motion.md) ---------- */
+.press { transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+.press:active:not(:disabled) { transform: scale(0.97); }
+.lift { transition: transform var(--dur-fast) var(--ease-out); }
+.lift:hover { transform: translateY(-2px); }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grow-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes flash { from { background-color: var(--primary-tint); } to { background-color: transparent; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes bell { 0%,100% { transform: rotate(0); } 25%,75% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+
+.page-enter { animation: rise-in var(--dur-base) var(--ease-out) both; }
+.stagger > * { animation: rise-in var(--dur-base) var(--ease-out) both; }
+.stagger > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.stagger > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.stagger > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.stagger > *:nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.stagger > *:nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+.stagger > *:nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
+.stagger > *:nth-child(n+8) { animation-delay: calc(var(--stagger) * 7); }
+.bar-grow { transform-origin: bottom; animation: grow-up var(--dur-slow) var(--ease-out) both; }
+.badge-pop { animation: pop var(--dur-base) var(--ease-spring) both; }
+.row-flash { animation: flash 1200ms var(--ease-out) both; }
+.bell-ring { animation: bell var(--dur-base) var(--ease-spring) 2; }
+.ring-arc { transition: stroke-dashoffset var(--dur-slow) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-showcase: 0ms; --stagger: 0ms; }
+  *, *::before, *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .lift:hover, .press:active:not(:disabled) { transform: none; }
+  .page-enter, .stagger > *, .bar-grow, .badge-pop { animation: fade-in var(--dur-fast) linear both; }
 }

@@ -1,0 +1,173 @@
+/* Studio Booking — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #b4b7f5; /* Outermost page background behind the app frame (the lavender field in the reference). Never put text directly on it. */
+  --shell: #26272b; /* Top navigation bar and the dark feature card. Pair only with ink-on-shell. */
+  --ink-on-shell: #ffffff; /* Text and icons on shell and on the active nav pill. */
+  --ink-on-shell-muted: #b9bac4; /* Secondary text on shell (e.g. 'Progress: 76%' under the user name). */
+  --surface: #ffffff; /* Main content panel and cards. Default ground for ink text. */
+  --surface-muted: #f3f3f6; /* Column backgrounds, list rows, filter pills, table zebra rows. */
+  --border: #e6e6ec; /* Hairlines between rows, input outlines at rest, dashed chart gridlines. */
+  --ink: #1f2024; /* Primary text and headline numbers on surface, surface-muted and primary-tint. */
+  --ink-muted: #63646e; /* Secondary text: captions, metadata ('4 lessons'), table headers, placeholders on surface. */
+  --primary: #8b8ff0; /* Brand periwinkle. Large fills: feature cards, selected chart bars, the 'Hours' tile edge. Text on it uses ink-on-primary, never white. */
+  --ink-on-primary: #1f2024; /* Text and icons on primary fills in both themes (5.6:1). */
+  --primary-strong: #4f53c9; /* Periwinkle as text, links, focus rings and icons on surface (passes 4.5:1). */
+  --primary-tint: #e7e8fc; /* Soft periwinkle ground: selected row, Booked badge background, secondary tile fill. */
+  --accent: #ffa26b; /* Studio orange. The one hero card per screen (weekly attendance chart), the 'Lessons' tile edge. Text on it uses accent-ink. */
+  --accent-ink: #4a2412; /* Text, numbers and dark capsule bars on accent; Waitlisted badge text on accent-tint (light theme). */
+  --accent-deep: #a65d35; /* Mid-brown capsule bar segment inside the orange chart card. */
+  --accent-tint: #fdeee3; /* Waitlisted badge background, 'Lessons' stat tile fill, expiring-soon alert rows. */
+  --accent-on-tint: #4a2412; /* Text on accent-tint in both themes (Waitlisted, expiring-soon). */
+  --highlight: #f6c945; /* Trophy yellow. Decorative only: top-performer marker, small illustration accents. Never a status. */
+  --success: #23733d; /* Attended status text and icon; positive deltas. */
+  --success-tint: #e2f4e7; /* Attended badge background. */
+  --danger: #c2353d; /* No Show status, expired membership, rejected-action error text, destructive buttons. */
+  --danger-tint: #fde7e8; /* No Show / Expired badge background, inline error banners. */
+  --notify: #f0525a; /* Count badge on the alerts bell and the unread dot. Pair with ink-on-shell text. */
+  --neutral-tint: #ededf1; /* Cancelled badge background, disabled control fill. */
+  --neutral-ink: #55565f; /* Cancelled badge text, disabled labels. */
+  --cat-mint: #dcefdc; /* Discipline tint for Yoga, stretch, mobility: class tiles, schedule chips, calendar blocks. Text on it: ink. */
+  --cat-mint-vivid: #7cc98a; /* Discipline pop for Yoga, stretch, mobility: capacity columns, progress rings, legend dots. Text on it: ink-on-primary only. */
+  --cat-peach: #f8e6cf; /* Discipline tint for Dance, Zumba: class tiles, schedule chips, calendar blocks. Text on it: ink. */
+  --cat-peach-vivid: #ffb36b; /* Discipline pop for Dance, Zumba: capacity columns, progress rings, legend dots. Text on it: ink-on-primary only. */
+  --cat-rose: #f9d6ec; /* Discipline tint for HIIT, cardio: class tiles, schedule chips, calendar blocks. Text on it: ink. */
+  --cat-rose-vivid: #f45fbf; /* Discipline pop for HIIT, cardio: capacity columns, progress rings, legend dots. Text on it: ink-on-primary only. */
+  --cat-lilac: #e9ddf8; /* Discipline tint for Pilates, barre: class tiles, schedule chips, calendar blocks. Text on it: ink. */
+  --cat-lilac-vivid: #9b7fe6; /* Discipline pop for Pilates, barre: capacity columns, progress rings, legend dots. Text on it: ink-on-primary only. */
+  --cat-lime: #eef5c8; /* Discipline tint for Strength, functional: class tiles, schedule chips, calendar blocks. Text on it: ink. */
+  --cat-lime-vivid: #c8e64a; /* Discipline pop for Strength, functional: capacity columns, progress rings, legend dots. Text on it: ink-on-primary only. */
+  --hatch: rgba(31,32,36,0.18); /* Diagonal stripe colour for waitlist overflow on capacity columns and for 'full' states. Always paired with a label. */
+  --shadow-card: 0 1px 2px rgba(31,32,36,0.06); /* Cards on surface-muted. Depth comes from color blocks, not shadows. */
+  --shadow-float: 0 16px 40px rgba(38,39,43,0.18); /* Menus, popovers, dialogs, toasts only. */
+}
+[data-theme="dark"] {
+  --canvas: #17171b;
+  --shell: #3f4048;
+  --ink-on-shell: #ffffff;
+  --ink-on-shell-muted: #c9cad3;
+  --surface: #222327;
+  --surface-muted: #2b2c31;
+  --border: #3a3b42;
+  --ink: #f3f3f6;
+  --ink-muted: #a4a5b0;
+  --primary: #8f93f3;
+  --ink-on-primary: #1f2024;
+  --primary-strong: #b7b9fa;
+  --primary-tint: #2f3050;
+  --accent: #ff9d61;
+  --accent-ink: #4a2412;
+  --accent-deep: #c27548;
+  --accent-tint: #3a2a22;
+  --accent-on-tint: #ffc39e;
+  --highlight: #f6c945;
+  --success: #7fd49a;
+  --success-tint: #1f3326;
+  --danger: #ff8a90;
+  --danger-tint: #3d2224;
+  --notify: #f0525a;
+  --neutral-tint: #33343a;
+  --neutral-ink: #b4b5bf;
+  --cat-mint: #233328;
+  --cat-mint-vivid: #6cc07c;
+  --cat-peach: #3a2f22;
+  --cat-peach-vivid: #ffa95c;
+  --cat-rose: #3d2436;
+  --cat-rose-vivid: #f06ac2;
+  --cat-lilac: #2e2742;
+  --cat-lilac-vivid: #a48af0;
+  --cat-lime: #33361f;
+  --cat-lime-vivid: #bcd93f;
+  --hatch: rgba(255,255,255,0.22);
+  --shadow-card: none;
+  --shadow-float: 0 16px 40px rgba(0,0,0,0.5);
+}
+:root {
+  --space-1: 4px; /* Icon-to-label gap inside badges. */
+  --space-2: 8px; /* Gap between pills in a segmented control; badge padding-x. */
+  --space-3: 12px; /* Gap between grid cards; list row vertical padding. */
+  --space-4: 16px; /* Default card inner gap; form field gap. */
+  --space-5: 20px; /* Card padding on small cards and list rows. */
+  --space-6: 24px; /* Card padding on large cards; dashboard column gap. */
+  --space-8: 32px; /* Section spacing inside a page. */
+  --space-10: 40px; /* Capsule bar width in charts; app frame inset. */
+  --radius-sm: 12px; /* Inputs, small icon tiles, day chips. */
+  --radius-md: 20px; /* List rows, stat tiles, dropdown menus. */
+  --radius-lg: 28px; /* Cards and panels. */
+  --radius-xl: 36px; /* The app frame and the main content panel. */
+  --radius-pill: 999px; /* Buttons, nav tabs, badges, filter pills, capsule chart bars, avatars. */
+  --dur-instant: 80ms; /* Press feedback, checkbox ticks, colour changes on hover. */
+  --dur-fast: 160ms; /* Hover lifts, tooltip in, menu out, badge colour swap. */
+  --dur-base: 240ms; /* Menus and popovers in, tab pill slide, row insert/remove, toasts. */
+  --dur-slow: 400ms; /* Dialogs and drawers in, chart bars growing, progress rings drawing. */
+  --dur-showcase: 700ms; /* Dashboard number count-up and the waitlist promotion sequence. Once per load, never on repeat. */
+  --stagger: 40ms; /* Delay between siblings when a list or grid of cards enters. Cap the total at 320ms. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* Default for anything entering or responding: menus, cards, hovers, toasts. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* Elements leaving: menus closing, toasts dismissing, rows removed. */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* On-screen movement: tab pill sliding, rows reordering, drawers. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* Small overshoot for badges popping in, the alert count bumping, a promoted booking landing. Never on large surfaces. */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-text-stat: 700 44px/48px var(--font-sans); /* Headline numbers in stat tiles (sessions today, waitlisted). */
+  --text-text-h1: 700 32px/38px var(--font-sans); /* Page and big-card titles. */
+  --text-text-h2: 700 22px/28px var(--font-sans); /* Card titles, dialog titles. */
+  --text-text-h3: 600 17px/24px var(--font-sans); /* List row titles, nav brand name, table primary cell. */
+  --text-text-body: 500 15px/22px var(--font-sans); /* Default body and form text. */
+  --text-text-small: 500 13px/18px var(--font-sans); /* Metadata under row titles, table cells, button labels in dense UI. */
+  --text-text-caption: 500 12px/16px var(--font-sans); /* Chart axis labels, helper text, timestamps in timelines. */
+  --text-text-overline: 700 11px/14px var(--font-sans); /* Uppercase eyebrow labels above card titles. */
+}
+.text-stat {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text-h1 {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text-h2 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.text-h3 {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.text-small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.text-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.text-overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
