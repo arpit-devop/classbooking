@@ -43,11 +43,11 @@ export function DisciplineDot({ colorKey, className }: { colorKey: ColorKey; cla
   return <span className={cn("inline-block h-2.5 w-2.5 rounded-full", CAT[colorKey].vivid, className)} aria-hidden />;
 }
 
-export function DisciplineIconChip({ colorKey, size = 48 }: { colorKey: ColorKey; size?: number }) {
+export function DisciplineIconChip({ colorKey, size = 48, onTint }: { colorKey: ColorKey; size?: number; onTint?: boolean }) {
   const Icon = DISCIPLINE_ICON[colorKey];
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center rounded-full text-ink", CAT[colorKey].tint)}
+      className={cn("flex shrink-0 items-center justify-center rounded-full text-ink", onTint ? "bg-surface" : CAT[colorKey].tint)}
       style={{ width: size, height: size }}
       aria-hidden
     >
