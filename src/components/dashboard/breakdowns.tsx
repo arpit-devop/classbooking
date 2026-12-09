@@ -37,7 +37,7 @@ export function ClassBreakdown({ rows }: { rows: { class_id: number; title: stri
   const max = Math.max(1, ...rows.map((r) => r.n));
   if (!rows.length) return <p className="text-small text-ink-muted">No bookings yet.</p>;
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className="grid gap-x-10 gap-y-4 md:grid-cols-2">
       {rows.map((r) => (
         <li key={r.class_id}>
           <Link href={`/bookings?classId=${r.class_id}`} className="group block">

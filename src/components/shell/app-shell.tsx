@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Actor } from "@/server/actor";
+import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 
 type Tab = { href: string; label: string; icon: typeof Bell };
@@ -59,10 +60,8 @@ export function AppShell({
     <div className="min-h-screen md:p-10">
       <div className="mx-auto max-w-[1440px] overflow-hidden bg-shell md:rounded-xl">
         <header className="flex min-h-[88px] flex-wrap items-center gap-4 px-5 py-4 md:px-8">
-          <Link href="/" className="flex items-center gap-3 text-ink-on-shell">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-ink">
-              <Dumbbell size={20} strokeWidth={2} aria-hidden />
-            </span>
+          <Link href="/" className="flex items-center gap-3 text-ink-on-shell" aria-label="Studio Booking, dashboard">
+            <LogoMark size={40} />
             <span className="text-h3 hidden sm:inline">Studio Booking</span>
           </Link>
 

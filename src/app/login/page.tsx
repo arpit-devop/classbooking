@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Dumbbell } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo";
+import { YogaScene } from "@/components/brand/yoga-scene";
 import { getActor } from "@/server/auth";
 import { LoginForm } from "./login-form";
 
@@ -10,13 +11,12 @@ export default async function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4 md:p-10">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-xl bg-shell md:grid-cols-2">
-        <div className="flex flex-col justify-between gap-10 p-8 text-ink-on-shell md:p-10">
+        <div className="flex flex-col justify-between gap-8 p-8 text-ink-on-shell md:p-10">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-ink">
-              <Dumbbell size={20} aria-hidden />
-            </span>
+            <LogoMark size={40} />
             <span className="text-h3">Studio Booking</span>
           </div>
+          <YogaScene className="page-enter w-full max-w-md self-center" />
           <div>
             <p className="text-overline text-ink-on-shell-muted">Replaces the sign-up sheet and the binder</p>
             <h1 className="text-h1 mt-2">Every spot filled, every class on time.</h1>

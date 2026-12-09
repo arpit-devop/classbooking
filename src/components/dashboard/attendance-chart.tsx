@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 /**
  * The dashboard's one hero card: attended bookings per week, last 8 weeks.
  * Capsule bars scaled to the 8-week max, with a table view for screen readers.
+ * The card is periwinkle in chart view and rose in table view, so the switch
+ * is obvious at a glance; both fills take ink-on-primary text in either theme.
  */
 export function AttendanceChart({ weeks }: { weeks: { week: string; attended: number }[] }) {
   const [table, setTable] = useState(false);
@@ -16,14 +18,20 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
   const summary = `Attendance over the last 8 weeks: ${total} total. This week ${last}, last week ${prev}.`;
 
   return (
-    <section aria-label={summary} className="flex flex-col rounded-lg bg-accent p-6 text-accent-ink">
+    <section
+      aria-label={summary}
+      className={cn(
+        "flex h-full flex-col rounded-lg p-6 text-ink-on-primary transition-colors duration-[var(--dur-base)] ease-[var(--ease-out)]",
+        table ? "bg-cat-rose-vivid" : "bg-primary",
+      )}
+    >
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-overline opacity-80">Last 8 weeks</p>
           <h2 className="text-h2">Attendance per week</h2>
           <p className="text-small mt-1 opacity-90">{total} attended in total</p>
         </div>
-        <div role="group" aria-label="View" className="flex rounded-full bg-accent-ink/10 p-1">
+        <div role="group" aria-label="View" className="flex rounded-full bg-ink-on-primary/10 p-1">
           {(["Chart", "Table"] as const).map((v) => {
             const active = (v === "Table") === table;
             return (
@@ -33,7 +41,7 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
                 aria-pressed={active}
                 className={cn(
                   "press rounded-full px-3 py-1 text-caption font-semibold",
-                  active ? "bg-accent-ink text-accent" : "text-accent-ink",
+                  active ? cn("bg-ink-on-primary", table ? "text-cat-rose-vivid" : "text-primary") : "text-ink-on-primary",
                 )}
               >
                 {v}
@@ -44,7 +52,7 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
       </div>
 
       {table ? (
-        <table className="mt-6 w-full text-small">
+        <table className="page-enter mt-6 w-full text-small">
           <thead>
             <tr className="text-overline text-left opacity-80">
               <th className="py-2">Week of</th>
@@ -53,7 +61,7 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
           </thead>
           <tbody className="tabular">
             {weeks.map((w) => (
-              <tr key={w.week} className="border-t border-accent-ink/20">
+              <tr key={w.week} className="border-t border-ink-on-primary/20">
                 <td className="py-2">{formatPlainDate(w.week)}</td>
                 <td className="py-2 text-right font-semibold">{w.attended}</td>
               </tr>
@@ -61,11 +69,11 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
           </tbody>
         </table>
       ) : (
-        <div className="relative mt-6 flex h-72 items-end justify-between gap-2" aria-hidden>
+        <div className="relative mt-6 flex min-h-72 flex-1 items-end justify-between gap-2" aria-hidden>
           {[0.25, 0.5, 0.75, 1].map((f) => (
             <div
               key={f}
-              className="absolute inset-x-0 border-t border-dashed border-accent-ink/25"
+              className="absolute inset-x-0 border-t border-dashed border-ink-on-primary/25"
               style={{ bottom: `calc(${f} * (100% - 28px) + 28px)` }}
             />
           ))}
@@ -77,14 +85,14 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
                 <div
                   className={cn(
                     "bar-grow flex w-10 max-w-full flex-col items-center rounded-full pt-1",
-                    current ? "bg-accent-ink" : "bg-accent-deep",
+                    current ? "bg-ink-on-primary" : "bg-ink-on-primary/35",
                   )}
                   style={{
                     height: `max(44px, calc(${pct} * (100% - 28px)))`,
                     animationDelay: `calc(200ms + var(--stagger) * ${i})`,
                   }}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-caption font-bold tabular text-accent-ink">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-caption font-bold tabular text-ink-on-primary">
                     {w.attended}
                   </span>
                 </div>

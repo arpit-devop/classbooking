@@ -42,23 +42,20 @@ export default async function DashboardPage() {
         <StatTile label="Members waitlisted now" value={d.waitlistedMembers} icon={Hourglass} tone="accent" />
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] xl:grid-cols-[1fr_1.25fr_1fr]">
-        <div className="xl:col-start-2 xl:row-start-1 animate-[rise-in_var(--dur-base)_var(--ease-out)_200ms_both]">
-          <AttendanceChart weeks={d.weekly} />
-        </div>
-
-        <Card className="bg-surface-muted shadow-none xl:col-start-1 xl:row-start-1">
+      {/* Row 1: today | hero chart | status + alerts. Columns stretch to equal height. */}
+      <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1fr]">
+        <Card className="flex h-full flex-col bg-surface-muted shadow-none">
           <CardTitle overline="Today" title={`${todaySessions.length} session${todaySessions.length === 1 ? "" : "s"}`} />
           {todaySessions.length ? (
             <CapacityColumns sessions={todaySessions} />
           ) : (
             <EmptyState title="Nothing scheduled today" body="Enjoy the quiet." />
           )}
-          {upcoming.length ? (
+          {todaySessions.length ? (
             <>
-              <p className="text-overline text-ink-muted mt-6 mb-3">Up next</p>
+              <p className="text-overline text-ink-muted mt-6 mb-3">{upcoming.length ? "Up next" : "Earlier today"}</p>
               <ul className="flex flex-col gap-3">
-                {upcoming.slice(0, 2).map((s) => (
+                {(upcoming.length ? upcoming.slice(0, 3) : todaySessions.slice(-3)).map((s) => (
                   <SessionListRow key={s.id} s={s} showDate={false} />
                 ))}
               </ul>
@@ -66,36 +63,49 @@ export default async function DashboardPage() {
           ) : null}
         </Card>
 
-        <div className="flex flex-col gap-6 animate-[rise-in_var(--dur-base)_var(--ease-out)_320ms_both] lg:col-span-2 xl:col-span-1">
+        <div className="animate-[rise-in_var(--dur-base)_var(--ease-out)_200ms_both]">
+          <AttendanceChart weeks={d.weekly} />
+        </div>
+
+        <div className="flex flex-col gap-6 animate-[rise-in_var(--dur-base)_var(--ease-out)_320ms_both] lg:col-span-2 lg:grid lg:grid-cols-2 xl:col-span-1 xl:flex">
           <Card className="bg-surface-muted shadow-none">
             <CardTitle overline="All time" title="Bookings by status" />
             <StatusBreakdown rows={d.byStatus} />
           </Card>
-          <Card className="bg-surface-muted shadow-none">
-            <CardTitle overline="Excluding cancelled" title="Bookings by class" />
-            <ClassBreakdown rows={d.byClass} />
-          </Card>
           {actor.role === "staff" ? (
-            <Card className="bg-surface-muted shadow-none">
+            <Card className="flex flex-1 flex-col bg-surface-muted shadow-none">
               <CardTitle
                 overline="Memberships"
                 title={`${alerts.length} alert${alerts.length === 1 ? "" : "s"}`}
                 action={<Link href="/alerts" className="text-small font-semibold text-primary-strong hover:underline">See all</Link>}
               />
               <ul className="flex flex-col gap-2">
-                {alerts.slice(0, 4).map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 text-small">
-                    <span className="font-semibold">{a.name}</span>
-                    <span className="text-ink-muted">{formatPlainDate(a.membershipExpiresOn)}</span>
-                    <StatusBadge status={a.state === "expired" ? "expired" : "expiring"} className="ml-auto" />
+                {alerts.slice(0, 6).map((a) => (
+                  <li key={a.id}>
+                    <Link href="/alerts" className="flex items-center gap-3 rounded-sm bg-surface px-3 py-2.5 text-small hover:bg-primary-tint">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{a.name}</span>
+                        <span className="block text-caption text-ink-muted">{formatPlainDate(a.membershipExpiresOn)}</span>
+                      </span>
+                      <StatusBadge status={a.state === "expired" ? "expired" : "expiring"} />
+                    </Link>
                   </li>
                 ))}
                 {!alerts.length ? <li className="text-small text-ink-muted">No memberships need attention.</li> : null}
               </ul>
+              {alerts.length > 6 ? (
+                <p className="text-caption text-ink-muted pt-3">+{alerts.length - 6} more on the alerts page</p>
+              ) : null}
             </Card>
           ) : null}
         </div>
       </div>
+
+      {/* Row 2: bookings by class across the full width. */}
+      <Card className="mt-6 bg-surface-muted shadow-none animate-[rise-in_var(--dur-base)_var(--ease-out)_320ms_both]">
+        <CardTitle overline="Excluding cancelled" title="Bookings by class" />
+        <ClassBreakdown rows={d.byClass} />
+      </Card>
     </div>
   );
 }
