@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
-import { BookingSearchField, ClassSessionFilters } from "@/components/bookings/booking-filters";
+import { ClassSessionFilters, SearchField } from "@/components/bookings/booking-filters";
 import { DisciplineDot } from "@/components/sessions/discipline";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState, ErrorBanner, PageHeader } from "@/components/ui/card";
@@ -74,7 +74,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <BookingSearchField />
+        <SearchField label="Search bookings by member name or email" />
         <ClassSessionFilters
           classes={classes.map((c) => ({ id: c.id, title: c.title }))}
           sessions={classSessions.map((s) => ({ id: s.id, label: formatSessionStart(s.startsAt) }))}

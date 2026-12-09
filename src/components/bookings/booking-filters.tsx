@@ -22,7 +22,7 @@ function useQueryUpdater() {
   return { update, pending, params };
 }
 
-export function BookingSearchField() {
+export function SearchField({ placeholder = "Search member name or email", label = "Search" }: { placeholder?: string; label?: string }) {
   const { update, params, pending } = useQueryUpdater();
   const [q, setQ] = useState(params.get("q") ?? "");
   useEffect(() => {
@@ -39,8 +39,8 @@ export function BookingSearchField() {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search member name or email"
-        aria-label="Search bookings by member name or email"
+        placeholder={placeholder}
+        aria-label={label}
         aria-busy={pending}
         className="h-[52px] w-full rounded-full border border-border bg-surface-muted pl-11 pr-4 text-body outline-none placeholder:text-ink-muted focus:ring-2 focus:ring-primary-strong"
       />
