@@ -181,7 +181,7 @@ export async function seed(url: string) {
 
   const sessionRows = await db
     .insert(sessions)
-    .values(plans.map(({ popularity: _p, archived: _a, co: _c, ...s }) => s))
+    .values(plans.map((p) => ({ classId: p.classId, startsAt: p.startsAt, durationMin: p.durationMin, capacity: p.capacity, roomId: p.roomId, primaryInstructorId: p.primaryInstructorId })))
     .returning();
   const coRows = sessionRows
     .map((s, i) => ({ sessionId: s.id, instructorId: plans[i].co }))

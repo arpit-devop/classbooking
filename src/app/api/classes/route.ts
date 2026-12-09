@@ -1,4 +1,4 @@
-import { apiRoute, parseBody, parseId } from "@/server/http";
+import { apiRoute, parseBody } from "@/server/http";
 import { createClass, listClasses } from "@/server/services/classes";
 import { classInput } from "@/server/validation";
 
