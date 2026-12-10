@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, isoWeekday, studioDate, studioInstant, studioTime } from "./time";
+import { addDays, daysBetween, isoWeekday, isPlainDate, studioDate, studioInstant, studioTime } from "./time";
 
 describe("studio time helpers", () => {
   it("round-trips a studio-local date and time (Asia/Kolkata)", () => {
@@ -7,6 +7,11 @@ describe("studio time helpers", () => {
     expect(d.toISOString()).toBe("2026-12-09T01:00:00.000Z");
     expect(studioDate(d)).toBe("2026-12-09");
     expect(studioTime(d)).toBe("06:30");
+  });
+
+  it("accepts only real calendar dates", () => {
+    expect(["2026-12-09", "2028-02-29"].every(isPlainDate)).toBe(true);
+    expect(["2026-02-31", "2026-99-99", "2026-1-1", "", undefined].some(isPlainDate)).toBe(false);
   });
 
   it("does calendar maths without timezone drift", () => {

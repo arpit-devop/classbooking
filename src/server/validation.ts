@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isPlainDate } from "@/lib/time";
 import { bookingStatus, colorKey } from "./db/schema";
 import { SORTS } from "./services/booking-search";
 
@@ -62,6 +63,9 @@ export const bookingQuery = z.object({
   page: z.coerce.number().int().min(1).optional(),
   pageSize: z.coerce.number().int().min(5).max(100).optional(),
 });
+
+const realDate = z.string().refine(isPlainDate, "Use a real YYYY-MM-DD date");
+export const utilizationQuery = z.object({ from: realDate, to: realDate });
 
 /** Turn URLSearchParams / Next searchParams into a plain object, dropping empty values. */
 export function queryObject(params: URLSearchParams | Record<string, string | string[] | undefined>) {
