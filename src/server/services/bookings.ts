@@ -24,6 +24,7 @@ import {
 import { conflict, isUniqueViolation, notFound, unprocessable } from "../errors";
 import { clock } from "../clock";
 import { assertCanSeeSession } from "./access";
+import { waitlistOrder, waitlistPositions } from "./waitlist";
 
 type LockedSession = typeof sessions.$inferSelect;
 
@@ -98,7 +99,7 @@ export async function promoteFromWaitlist(
     .from(bookings)
     .innerJoin(members, eq(members.id, bookings.memberId))
     .where(and(eq(bookings.sessionId, session.id), eq(bookings.status, "waitlisted")))
-    .orderBy(asc(bookings.createdAt), asc(bookings.id));
+    .orderBy(...waitlistOrder);
 
   const today = todayInStudio(clock.now());
   const promoted: Promotion[] = [];
@@ -258,6 +259,7 @@ export async function getBookingDetail(db: DbOrTx, actor: Actor, bookingId: numb
       classId: classes.id,
       classTitle: classes.title,
       colorKey: classes.colorKey,
+      publicToken: bookings.publicToken,
       memberId: members.id,
       memberName: members.name,
       memberEmail: members.email,
@@ -290,8 +292,13 @@ export async function getBookingDetail(db: DbOrTx, actor: Actor, bookingId: numb
   const actions = allowedTransitions(row.status, ctx).filter(
     (t) => actor.role === "staff" || t !== "cancelled",
   );
+  const waiting = row.status === "waitlisted" && !ctx.sessionStarted;
+  const { publicToken, ...visible } = row;
   return {
-    ...row,
+    ...visible,
+    // The member's private link is for staff to hand out, so instructors don't get it.
+    publicToken: actor.role === "staff" ? publicToken : null,
+    waitlist: waiting ? ((await waitlistPositions(db, row.sessionId)).get(row.id) ?? null) : null,
     timeline,
     actions,
     cancelNeedsReason: cancelNeedsReason(row.status, ctx),

@@ -12,6 +12,7 @@ export type SessionBookingRow = {
   id: number;
   status: BookingStatus;
   createdAt: string;
+  waitlistPosition: number | null;
   memberName: string;
   memberEmail: string;
   actions: ManualTarget[];
@@ -42,8 +43,13 @@ export function SessionBookings({ rows }: { rows: SessionBookingRow[] }) {
                   </Link>
                   <p className="text-caption text-ink-muted">{r.memberEmail}</p>
                 </td>
-                <td className="px-4 py-2">
+                <td className="px-4 py-2 *:align-middle">
                   <StatusBadge status={r.status} pop={flashing} />
+                  {r.waitlistPosition ? (
+                    <span className="ml-2 text-caption font-semibold text-ink-muted tabular whitespace-nowrap">
+                      #{r.waitlistPosition} in line
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-4 py-2 tabular text-ink-muted">{formatTimestamp(r.createdAt)}</td>
                 <td className="px-4 py-2">

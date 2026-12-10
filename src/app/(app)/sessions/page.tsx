@@ -6,7 +6,7 @@ import { SessionListRow } from "@/components/sessions/session-row";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
-import { addDays, formatDay, formatPlainDate, isoWeekday, studioDate, studioInstant, todayInStudio } from "@/lib/time";
+import { addDays, formatDay, formatPlainDate, isoWeekday, isPlainDate, studioDate, studioInstant, todayInStudio } from "@/lib/time";
 import { pageContext } from "@/server/page";
 import { listSessions, splitArchived } from "@/server/services/sessions";
 
@@ -19,7 +19,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
   const today = todayInStudio();
   const { date: raw, archived } = await searchParams;
   const showArchived = archived === "1";
-  const selected = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : today;
+  const selected = isPlainDate(raw) ? raw : today;
   const monday = addDays(selected, 1 - isoWeekday(selected));
   const href = (date: string, withArchived = showArchived) =>
     `/sessions?date=${date}${withArchived ? "&archived=1" : ""}`;
@@ -51,6 +51,12 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
             <ArchivedToggle show={showArchived} count={archivedCount} href={href(selected, !showArchived)} />
             {selected !== today ? (
               <Link href={href(today)} className={buttonClass("outline")}>Today</Link>
+            ) : null}
+            {actor.role === "staff" ? (
+              <>
+                <Link href="/sessions/rooms" className={buttonClass("outline")}>Room use</Link>
+                <Link href="/schedule" target="_blank" className={buttonClass("outline")}>Public schedule</Link>
+              </>
             ) : null}
           </>
         }

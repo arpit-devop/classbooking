@@ -1,0 +1,2 @@
+ALTER TABLE "bookings" ADD COLUMN "public_token" uuid DEFAULT gen_random_uuid() NOT NULL;--> statement-breakpoint
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_public_token_unique" UNIQUE("public_token");

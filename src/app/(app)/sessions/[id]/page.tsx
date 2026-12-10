@@ -14,6 +14,7 @@ import { allowedTransitions, cancelNeedsReason } from "@/server/domain/booking-r
 import { load, pageContext } from "@/server/page";
 import { listSessionBookings, sessionContext } from "@/server/services/bookings";
 import { getSession, listInstructors, listRooms } from "@/server/services/sessions";
+import { waitlistPositions } from "@/server/services/waitlist";
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { actor, db } = await pageContext();
@@ -29,8 +30,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   }
   const s = res.data;
   const staff = actor.role === "staff";
-  const [bookings, rooms, instructors] = await Promise.all([
+  const [bookings, places, rooms, instructors] = await Promise.all([
     listSessionBookings(db, actor, id),
+    waitlistPositions(db, id), // getSession above already checked access
     staff ? listRooms(db) : Promise.resolve([]),
     staff ? listInstructors(db) : Promise.resolve([]),
   ]);
@@ -40,6 +42,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     id: b.id,
     status: b.status,
     createdAt: b.createdAt.toISOString(),
+    // Nobody is promoted once the session starts, so a place in line means nothing then.
+    waitlistPosition: ctx.sessionStarted ? null : (places.get(b.id)?.position ?? null),
     memberName: b.memberName,
     memberEmail: b.memberEmail,
     // Same rules the API enforces; instructors may only settle, not cancel.

@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 export const userRole = pgEnum("user_role", ["staff", "instructor"]);
@@ -153,6 +154,8 @@ export const bookings = pgTable(
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     createdById: integer("created_by_id").references(() => users.id),
+    /** Random and unguessable: whoever holds the link /b/<token> can see this booking's status. */
+    publicToken: uuid("public_token").notNull().defaultRandom().unique(),
   },
   (t) => [
     // A member holds at most one live booking per session; cancelled ones can pile up.

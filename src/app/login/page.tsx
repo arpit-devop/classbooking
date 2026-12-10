@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
 import { getActor } from "@/server/auth";
@@ -38,6 +39,10 @@ export default async function LoginPage() {
         </div>
         <div className="bg-surface p-8 md:rounded-xl md:p-10">
           <LoginForm />
+          <p className="text-small text-ink-muted mt-6">
+            Looking for a class?{" "}
+            <Link href="/schedule" className="font-semibold text-primary-strong hover:underline">See the class schedule</Link>
+          </p>
         </div>
       </div>
     </div>

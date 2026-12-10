@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, Lock } from "lucide-react";
 import Link from "next/link";
 import { AddNote } from "@/components/bookings/add-note";
 import { BookingActions } from "@/components/bookings/booking-actions";
+import { MemberLink } from "@/components/bookings/member-link";
 import { DisciplineIconChip } from "@/components/sessions/discipline";
 import { Card, ErrorBanner } from "@/components/ui/card";
 import { StatusBadge, statusDot } from "@/components/ui/status-badge";
@@ -37,6 +38,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <p className="text-overline text-ink-muted">Booking #{b.id}</p>
           <h1 className="text-h1 flex flex-wrap items-center gap-3">
             {b.memberName} <StatusBadge status={b.status} />
+            {b.waitlist ? (
+              <span className="text-small font-semibold text-ink-muted tabular">
+                #{b.waitlist.position} of {b.waitlist.of} in line
+              </span>
+            ) : null}
           </h1>
           <p className="text-small text-ink-muted mt-1">
             {b.memberEmail} · membership {state === "expired" ? "expired" : "valid until"} {formatPlainDate(b.membershipExpiresOn)}
@@ -66,6 +72,11 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <p className="text-small text-ink-muted">
               No status changes are possible right now: {b.status === "booked" ? "attendance can be marked once the session starts." : "this booking is final."}
             </p>
+          ) : null}
+          {b.publicToken ? (
+            <Card className="bg-surface-muted shadow-none">
+              <MemberLink token={b.publicToken} waitlisted={!!b.waitlist} />
+            </Card>
           ) : null}
           {b.canAddNote ? (
             <Card className="bg-surface-muted shadow-none">
