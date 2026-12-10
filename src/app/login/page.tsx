@@ -15,7 +15,7 @@ export default async function LoginPage() {
       <div className="grid w-full max-w-4xl overflow-hidden rounded-xl bg-shell md:grid-cols-2">
         <div className="flex flex-col justify-between gap-8 p-8 text-ink-on-shell md:p-10">
           <div className="flex items-center gap-3">
-            <LogoMark size={40} />
+            <LogoMark />
             <span className="text-h3">Studio Booking</span>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- static SVG illustration, nothing to optimise */}

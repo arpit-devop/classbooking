@@ -1,16 +1,16 @@
 /**
- * Brand mark: a person with arms raised, built from the same capsule shape as
- * the capacity columns and chart bars, on a studio-orange rounded tile.
- * Drawn with tokens so it follows the theme; src/app/icon.svg is the static copy.
+ * Brand mark: a runner leaping through a calendar page that is also a ticket.
+ * Traced from the studio's own logo and coloured with tokens so it follows the
+ * theme. Made for the dark shell (the highlight is white); src/app/icon.svg is
+ * the static copy, on its own dark tile.
  */
-export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
+export function LogoMark({ size = 52, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" className={className} role="img" aria-label="Studio Booking">
-      <rect width="40" height="40" rx="12" fill="var(--accent)" />
-      <rect x="6.6" y="7.5" width="6.6" height="15" rx="3.3" fill="var(--accent-ink)" transform="rotate(-30 9.9 15)" />
-      <rect x="26.8" y="7.5" width="6.6" height="15" rx="3.3" fill="var(--accent-ink)" transform="rotate(30 30.1 15)" />
-      <rect x="15.8" y="17" width="8.4" height="17" rx="4.2" fill="var(--accent-ink)" />
-      <circle cx="20" cy="10.5" r="4.4" fill="var(--ink-on-shell)" />
+    <svg width={size} height={size} viewBox="16 7 206 206" className={className} role="img" aria-label="Studio Booking">
+      <path fill="var(--primary)" d="M42.5 155V64Q42.5 53 53.5 53H63.5V59A8.75 8.75 0 0 0 81 59V53H111Q112.5 63 120.5 68.5Q104 72 94.5 79H49.5V156.5Q45 156 42.5 155ZM72 41.5a5 5 0 0 1 5 5v13a5 5 0 0 1-10 0v-13a5 5 0 0 1 5-5ZM172 53H185Q195.5 54 195.5 65Q192 73 187 79H161Q170 67 172 53ZM195.5 101V114A10 10 0 0 0 195.5 133V155Q195.5 167 184 167H162L167 160H183Q188.5 160 188.5 154V138A17 17 0 0 1 183 112ZM124.5 160H143L141 167H117.5ZM38 125C33 134 31.5 143 33 150C36 161 47 162 60 161.5C76 160 90 153 104 147.5C100 156 94 162 88 166.5C76 170 64 172.5 52 172C37 171 27 163 26.5 150C26.5 140 31 132 38 125ZM174 39.5C192 40 202 46 202.5 58C202 78 184 98 154.5 117L165.5 121.5C196 100 211 78 211.5 58C210 41 197 35.5 174 39.5Z" />
+      <path fill="var(--accent)" d="M128.5 36.5c7 0 12.8 6.5 12.8 14.8s-4.8 14.5-11.8 14.5s-13.5-6-13.5-14.8s5.5-14.5 12.5-14.5ZM158 17C162 26 162 36 161.5 40C160 52 155 62 146.5 70Q149.5 77 150.5 83C160 74 167 60 167 44C167 32 162 23 158 17ZM74 113C82 99 94 87 108 82.5C120 79.5 130 79 141 74C146 88 146 102 137.5 119L141.5 120C152 122 160 124 166 127C172 131 172.5 137 171 142C166 160 152 173 139 182C147 168 149 155 154 142C150 139.5 138 141 128 140.5C117 140 112 133 112 125C113 114 119 112 119 102Q118.5 95 115.5 91.5C102 91 86 100 74 113ZM114 140.5Q120 145 129 145.5C121 160 109 170 96 177C86 183 77 192 71 202C74 190 80 178 92 168C100 163 109 156 114 140.5ZM62.5 129.5L68 124L76 132L96 112L101.5 117.5L76.5 143Z" />
+      <path fill="color-mix(in oklab, var(--accent) 55%, var(--accent-deep))" d="M115.5 91.5C123 93 128 99 128.5 106C127 120 133 123 143 125C156 127 164 130 164.5 138C163 155 152 172 139 182C147 168 149 155 154 142C150 139.5 138 141 128 140.5C117 140 112 133 112 125C113 114 119 112 119 102Q118.5 95 115.5 91.5Z" />
+      <path fill="var(--ink-on-shell)" d="M158 17C161 45 150 58 138 66C124 73 116 71 100 80C87 88 77 101 74 113C82 99 94 87 108 82.5C120 79.5 130 79 141 74C146 88 146 102 137.5 119L141.5 120C152 102 153 86 146.5 70C155 62 160 52 161.5 40C162 36 161 24 158 17ZM109 135Q110 138 114 140.5C109 156 100 163 92 168C80 178 74 190 71 202C73 185 80 172 90 163C102 155 106 145 109 135Z" />
     </svg>
   );
 }
