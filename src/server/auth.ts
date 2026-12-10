@@ -8,6 +8,7 @@ import { getDb, type Db } from "./db";
 import { authSessions, users } from "./db/schema";
 import type { Actor } from "./actor";
 import { forbidden, unauthorized } from "./errors";
+import { countLoginAttempt } from "./login-throttle";
 
 export const SESSION_COOKIE = "sb_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -16,16 +17,19 @@ let dummyHash: string | undefined;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
-/** Returns the new session token, or null when the credentials don't match. */
-export async function login(db: Db, email: string, password: string) {
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email.trim().toLowerCase()));
+/**
+ * Returns the new session token, or null when the credentials don't match.
+ * Throws a 429 after too many wrong passwords from the same address.
+ */
+export async function login(db: Db, emailInput: string, password: string, ip = "unknown") {
+  const email = emailInput.trim().toLowerCase();
+  const forgetFailures = await countLoginAttempt(db, email, ip);
+  const [user] = await db.select().from(users).where(eq(users.email, email));
   // Compare against a dummy hash when the user doesn't exist so timing doesn't reveal it.
   dummyHash ??= await bcrypt.hash("not-a-real-password", 10);
   const ok = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
   if (!user || !ok) return null;
+  await forgetFailures();
   // Only said after the right password, so it doesn't reveal which emails have accounts.
   if (user.deactivatedAt) throw forbidden("This account is deactivated. Ask the studio admin to turn it back on.");
 

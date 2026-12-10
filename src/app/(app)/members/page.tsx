@@ -8,13 +8,14 @@ import { cn } from "@/lib/cn";
 import { formatPlainDate, todayInStudio } from "@/lib/time";
 import { load, pageContext } from "@/server/page";
 import { listMembers } from "@/server/services/members";
+import { membersQuery, queryObject } from "@/server/validation";
 
 export const metadata = { title: "Members · Studio Booking" };
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const { actor, db } = await pageContext();
   const sp = await searchParams;
-  const res = await load(() => listMembers(db, actor, { q: sp.q, page: Number(sp.page) || 1, pageSize: 20 }));
+  const res = await load(() => listMembers(db, actor, membersQuery.parse(queryObject(sp))));
   if (res.error) return <ErrorBanner message={res.error.message} />;
   const { items, total, page, pageSize } = res.data;
   const today = todayInStudio();

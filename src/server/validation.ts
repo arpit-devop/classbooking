@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ID } from "./errors";
 import { isPlainDate, isPlainMonth } from "@/lib/time";
 import { bookingStatus, colorKey } from "./db/schema";
 import { MAX_PASSWORD_BYTES } from "./password";
@@ -6,11 +7,14 @@ import { MANAGED_ROLES } from "./services/accounts";
 import { SORTS } from "./services/booking-search";
 import { MAX_WEEKS } from "./services/recurring-bookings";
 
-const id = z.coerce.number().int().positive();
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date");
+const id = z.coerce.number().int().positive().max(MAX_ID);
+const isoDate = z.string().refine(isPlainDate, "Use a real YYYY-MM-DD date");
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a HH:mm time");
 const duration = z.coerce.number().int().min(5, "At least 5 minutes").max(600, "At most 600 minutes");
 const capacity = z.coerce.number().int().min(1, "At least 1 spot").max(500, "At most 500 spots");
+
+const NOTHING_TO_CHANGE = "Send at least one field to change";
+const changesSomething = (v: object) => Object.keys(v).length > 0;
 
 export const classInput = z.object({
   title: z.string().trim().min(1, "Give the class a title").max(120),
@@ -20,6 +24,11 @@ export const classInput = z.object({
   defaultDurationMin: duration,
   defaultCapacity: capacity,
 });
+/** Fields left out stay as they are. Without this, a missing description would get its "" default and be wiped. */
+export const classUpdate = classInput
+  .extend({ description: z.string().trim().max(2000) })
+  .partial()
+  .refine(changesSomething, NOTHING_TO_CHANGE);
 
 export const sessionInput = z.object({
   date: isoDate,
@@ -50,6 +59,14 @@ export const memberInput = z.object({
   email: z.email("Enter a valid email"),
   membershipExpiresOn: isoDate,
 });
+export const memberUpdate = memberInput.partial().refine(changesSomething, NOTHING_TO_CHANGE);
+
+/** For a list page: nonsense in the URL falls back to the first page. */
+export const membersQuery = z.object({
+  q: z.string().optional(),
+  page: z.coerce.number().int().min(1).max(1_000_000).catch(1),
+  pageSize: z.coerce.number().int().min(1).max(100).catch(20),
+});
 
 export const bookingInput = z.object({ sessionId: id, memberId: id });
 export const recurringBookingInput = bookingInput.extend({
@@ -66,7 +83,7 @@ export const bookingQuery = z.object({
   status: z.enum(bookingStatus.enumValues).optional(),
   sort: z.enum(SORTS).optional(),
   dir: z.enum(["asc", "desc"]).optional(),
-  page: z.coerce.number().int().min(1).optional(),
+  page: z.coerce.number().int().min(1).max(1_000_000).optional(),
   pageSize: z.coerce.number().int().min(5).max(100).optional(),
 });
 
@@ -80,21 +97,23 @@ export const accountInput = z.object({
   role: z.enum(MANAGED_ROLES),
   password,
 });
-export const accountUpdate = accountInput.pick({ name: true, email: true }).partial();
+export const accountUpdate = accountInput
+  .pick({ name: true, email: true })
+  .partial()
+  .refine(changesSomething, NOTHING_TO_CHANGE);
 export const passwordInput = z.object({ password });
 
-const realDate = z.string().refine(isPlainDate, "Use a real YYYY-MM-DD date");
 export const payRateInput = z.object({
   /** Rupees per session. */
   amount: z.number("Enter an amount").min(0, "Can't be negative").max(100_000, "At most 1,00,000 per session").multipleOf(0.01, "At most two decimals"),
-  from: realDate,
+  from: isoDate,
 });
-export const payRateRemoval = z.object({ from: realDate });
+export const payRateRemoval = z.object({ from: isoDate });
 export const payrollQuery = z.object({
   month: z.string().refine(isPlainMonth, "Use a YYYY-MM month"),
   instructorId: id.optional(),
 });
-export const utilizationQuery = z.object({ from: realDate, to: realDate });
+export const utilizationQuery = z.object({ from: isoDate, to: isoDate });
 
 /** Turn URLSearchParams / Next searchParams into a plain object, dropping empty values. */
 export function queryObject(params: URLSearchParams | Record<string, string | string[] | undefined>) {

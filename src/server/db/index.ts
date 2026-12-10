@@ -11,9 +11,8 @@ export function createDb(connectionString: string, max = 5): { db: Db; pool: Poo
   const pool = new Pool({
     connectionString,
     max,
-    ssl: /sslmode=require|neon\.tech|supabase/.test(connectionString)
-      ? { rejectUnauthorized: false }
-      : undefined,
+    // Hosted databases: encrypted, and the server has to prove who it is.
+    ssl: /sslmode=require|neon\.tech|supabase/.test(connectionString) ? true : undefined,
   });
   return { db: drizzle(pool, { schema }), pool };
 }

@@ -36,6 +36,13 @@
       "when": 1796921854723,
       "tag": "0004_instructor_pay_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796923100119,
+      "tag": "0005_login_attempts",
+      "breakpoints": true
     }
   ]
 }

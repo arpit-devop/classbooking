@@ -56,6 +56,24 @@ export const authSessions = pgTable(
   (t) => [index("auth_sessions_user_idx").on(t.userId)],
 );
 
+/** Recent sign-in attempts, for the limit in login-throttle.ts. Cleared after 15 minutes. */
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    id: serial("id").primaryKey(),
+    /** Hash of address and email. */
+    accountKey: text("account_key").notNull(),
+    /** Hash of the address alone. */
+    addressKey: text("address_key").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index("login_attempts_account_idx").on(t.accountKey),
+    index("login_attempts_address_idx").on(t.addressKey),
+    index("login_attempts_at_idx").on(t.at),
+  ],
+);
+
 export const rooms = pgTable("rooms", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),

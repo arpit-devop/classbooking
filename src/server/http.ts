@@ -4,7 +4,7 @@ import { ZodError, type ZodType } from "zod";
 import type { Actor } from "./actor";
 import { requireActor } from "./auth";
 import { getDb, type Db } from "./db";
-import { AppError, badRequest } from "./errors";
+import { AppError, badRequest, isInvalidValue, MAX_ID } from "./errors";
 
 type Args<P> = { req: NextRequest; params: P; actor: Actor; db: Db };
 
@@ -42,14 +42,19 @@ export function errorResponse(err: unknown) {
       { status: 400 },
     );
   }
+  if (isInvalidValue(err)) {
+    return NextResponse.json({ error: "One of those values isn't valid." }, { status: 400 });
+  }
   console.error(err);
   return NextResponse.json({ error: "Something went wrong on our side. Try again." }, { status: 500 });
 }
 
+/** An empty body counts as {}, for actions where every field is optional. */
 export async function parseBody<T>(req: NextRequest, schema: ZodType<T>): Promise<T> {
   let json: unknown;
   try {
-    json = await req.json();
+    const text = await req.text();
+    json = text ? JSON.parse(text) : {};
   } catch {
     throw badRequest("Request body must be JSON.");
   }
@@ -58,6 +63,6 @@ export async function parseBody<T>(req: NextRequest, schema: ZodType<T>): Promis
 
 export function parseId(value: string | undefined, what = "id"): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n <= 0) throw badRequest(`Invalid ${what}.`);
+  if (!Number.isInteger(n) || n <= 0 || n > MAX_ID) throw badRequest(`Invalid ${what}.`);
   return n;
 }
