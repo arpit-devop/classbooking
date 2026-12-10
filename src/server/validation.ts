@@ -4,6 +4,7 @@ import { bookingStatus, colorKey } from "./db/schema";
 import { MAX_PASSWORD_BYTES } from "./password";
 import { MANAGED_ROLES } from "./services/accounts";
 import { SORTS } from "./services/booking-search";
+import { MAX_WEEKS } from "./services/recurring-bookings";
 
 const id = z.coerce.number().int().positive();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date");
@@ -51,6 +52,9 @@ export const memberInput = z.object({
 });
 
 export const bookingInput = z.object({ sessionId: id, memberId: id });
+export const recurringBookingInput = bookingInput.extend({
+  weeks: z.number().int().min(2, "At least 2 weeks").max(MAX_WEEKS, `At most ${MAX_WEEKS} weeks`),
+});
 export const noteInput = z.object({ note: z.string().trim().min(1, "Write a note").max(2000) });
 export const cancelInput = z.object({ note: z.string().trim().max(2000).optional() });
 export const coInstructorInput = z.object({ instructorId: id });
