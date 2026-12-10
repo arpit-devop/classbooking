@@ -114,5 +114,3 @@ export async function getRoomUtilization(db: DbOrTx, actor: Actor, range: { from
 
   return { from, to, days, rooms, totals, week };
 }
-
-export type RoomUtilization = Awaited<ReturnType<typeof getRoomUtilization>>;

@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { asc, eq, isNull, sql } from "drizzle-orm";
 import { assertStaff, type Actor } from "../actor";
 import type { DbOrTx } from "../db";
 import { classes, type ColorKey } from "../db/schema";
@@ -75,7 +75,7 @@ export async function setClassArchived(db: DbOrTx, actor: Actor, id: number, arc
   const [row] = await db
     .update(classes)
     .set({ archivedAt: archived ? new Date() : null })
-    .where(and(eq(classes.id, id)))
+    .where(eq(classes.id, id))
     .returning();
   if (!row) throw notFound("Class not found.");
   return row;

@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Actor } from "../actor";
 import type { DbOrTx } from "../db";
 import { bookings, bookingStatus, classes, members, rooms, sessions, type BookingStatus } from "../db/schema";
 import { visibleSessionFilter } from "./access";
+import { memberMatches } from "./members";
 
 export const SORTS = ["booked", "status", "session"] as const;
 export type BookingSort = (typeof SORTS)[number];
@@ -18,9 +19,6 @@ export type BookingSearch = {
   pageSize?: number;
 };
 
-/** Escape LIKE wildcards so a search for "50%" matches literally. */
-const likeTerm = (q: string) => `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
-
 /**
  * One page of bookings the actor can see, filtered, sorted and counted in
  * SQL. Nothing is filtered in the browser: the client only ever receives
@@ -29,12 +27,11 @@ const likeTerm = (q: string) => `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
 export async function searchBookings(db: DbOrTx, actor: Actor, input: BookingSearch) {
   const page = Math.max(1, input.page ?? 1);
   const pageSize = Math.min(100, Math.max(5, input.pageSize ?? 20));
-  const q = input.q?.trim();
 
   // Everything except the status filter; status counts for the chips use this.
   const base: (SQL | undefined)[] = [
     visibleSessionFilter(actor),
-    q ? or(ilike(members.name, likeTerm(q)), ilike(members.email, likeTerm(q))) : undefined,
+    memberMatches(input.q),
     input.classId ? eq(sessions.classId, input.classId) : undefined,
     input.sessionId ? eq(bookings.sessionId, input.sessionId) : undefined,
   ];

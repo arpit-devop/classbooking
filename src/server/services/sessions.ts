@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import {
   addDays,
   daysBetween,
@@ -18,7 +18,7 @@ import {
   users,
 } from "../db/schema";
 import { badRequest, conflict, notFound, unprocessable } from "../errors";
-import { assertCanSeeSession, visibleSessionFilter } from "./access";
+import { assertCanSeeSession, taughtBy, visibleSessionFilter } from "./access";
 import { lockSession, promoteFromWaitlist } from "./bookings";
 
 // ---------------------------------------------------------------------------
@@ -149,16 +149,8 @@ export async function listSessions(
     opts.classId ? eq(sessions.classId, opts.classId) : undefined,
     opts.from ? gte(sessions.startsAt, opts.from) : undefined,
     opts.to ? lt(sessions.startsAt, opts.to) : undefined,
+    opts.mine ? taughtBy(actor.id) : undefined,
   ];
-  if (opts.mine) {
-    filters.push(
-      or(
-        eq(sessions.primaryInstructorId, actor.id),
-        sql`exists (select 1 from session_co_instructors ci
-          where ci.session_id = ${sessions.id} and ci.instructor_id = ${actor.id})`,
-      ),
-    );
-  }
   return db
     .select(sessionColumns)
     .from(sessions)

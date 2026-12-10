@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { STUDIO_TZ } from "@/lib/time";
-import { isStaff, type Actor } from "../actor";
+import type { Actor } from "../actor";
 import type { DbOrTx } from "../db";
+import { visibleSessionFilter } from "./access";
 
 /**
  * Headline numbers, breakdowns and the 8-week attendance series. "Today" and
@@ -11,11 +12,7 @@ import type { DbOrTx } from "../db";
  */
 export async function getDashboard(db: DbOrTx, actor: Actor) {
   const tz = STUDIO_TZ;
-  const scope =
-    isStaff(actor)
-      ? sql`true`
-      : sql`(s.primary_instructor_id = ${actor.id} or exists (
-          select 1 from session_co_instructors ci where ci.session_id = s.id and ci.instructor_id = ${actor.id}))`;
+  const scope = visibleSessionFilter(actor) ?? sql`true`;
   const localDate = (col: ReturnType<typeof sql>) => sql`(${col} at time zone ${tz})::date`;
   const today = sql`(now() at time zone ${tz})::date`;
   const weekStart = sql`date_trunc('week', now() at time zone ${tz})::date`;
@@ -28,22 +25,22 @@ export async function getDashboard(db: DbOrTx, actor: Actor) {
       waitlisted_members: number;
     }>(sql`
       select
-        (select count(*)::int from sessions s where ${scope} and ${localDate(sql`s.starts_at`)} = ${today}) as sessions_today,
-        (select count(*)::int from bookings b join sessions s on s.id = b.session_id
+        (select count(*)::int from sessions where ${scope} and ${localDate(sql`sessions.starts_at`)} = ${today}) as sessions_today,
+        (select count(*)::int from bookings b join sessions on sessions.id = b.session_id
           where ${scope} and ${localDate(sql`b.created_at`)} = ${today}) as bookings_today,
-        (select count(*)::int from bookings b join sessions s on s.id = b.session_id
+        (select count(*)::int from bookings b join sessions on sessions.id = b.session_id
           where ${scope} and b.status = 'no_show'
-            and ${localDate(sql`s.starts_at`)} >= ${weekStart}
-            and ${localDate(sql`s.starts_at`)} < ${weekStart} + 7) as no_shows_week,
-        (select count(distinct b.member_id)::int from bookings b join sessions s on s.id = b.session_id
-          where ${scope} and b.status = 'waitlisted' and s.starts_at > now()) as waitlisted_members
+            and ${localDate(sql`sessions.starts_at`)} >= ${weekStart}
+            and ${localDate(sql`sessions.starts_at`)} < ${weekStart} + 7) as no_shows_week,
+        (select count(distinct b.member_id)::int from bookings b join sessions on sessions.id = b.session_id
+          where ${scope} and b.status = 'waitlisted' and sessions.starts_at > now()) as waitlisted_members
     `)
   ).rows;
 
   const byStatus = (
     await db.execute<{ status: string; n: number }>(sql`
       select b.status, count(*)::int as n
-      from bookings b join sessions s on s.id = b.session_id
+      from bookings b join sessions on sessions.id = b.session_id
       where ${scope}
       group by b.status`)
   ).rows;
@@ -52,8 +49,8 @@ export async function getDashboard(db: DbOrTx, actor: Actor) {
     await db.execute<{ class_id: number; title: string; color_key: string; n: number }>(sql`
       select c.id as class_id, c.title, c.color_key, count(b.id)::int as n
       from bookings b
-      join sessions s on s.id = b.session_id
-      join classes c on c.id = s.class_id
+      join sessions on sessions.id = b.session_id
+      join classes c on c.id = sessions.class_id
       where ${scope} and b.status <> 'cancelled'
       group by c.id, c.title, c.color_key
       order by n desc, c.title`)
@@ -67,9 +64,9 @@ export async function getDashboard(db: DbOrTx, actor: Actor) {
       )
       select to_char(w.week, 'YYYY-MM-DD') as week, count(b.id)::int as attended
       from weeks w
-      left join sessions s
-        on date_trunc('week', s.starts_at at time zone ${tz})::date = w.week and ${scope}
-      left join bookings b on b.session_id = s.id and b.status = 'attended'
+      left join sessions
+        on date_trunc('week', sessions.starts_at at time zone ${tz})::date = w.week and ${scope}
+      left join bookings b on b.session_id = sessions.id and b.status = 'attended'
       group by w.week
       order by w.week`)
   ).rows;

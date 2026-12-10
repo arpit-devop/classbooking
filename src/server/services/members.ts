@@ -1,4 +1,4 @@
-import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
+import { asc, count, eq, ilike, or, sql } from "drizzle-orm";
 import { addDays, todayInStudio } from "@/lib/time";
 import { assertStaff, type Actor } from "../actor";
 import { clock } from "../clock";
@@ -18,6 +18,14 @@ export function membershipState(expiresOn: string, today = todayInStudio(clock.n
   return "active";
 }
 
+/** Name or email contains the text. % and _ are escaped, so they match themselves. */
+export function memberMatches(text: string | undefined) {
+  const term = text?.trim();
+  if (!term) return undefined;
+  const like = `%${term.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+  return or(ilike(members.name, like), ilike(members.email, like));
+}
+
 export async function listMembers(
   db: DbOrTx,
   actor: Actor,
@@ -26,8 +34,7 @@ export async function listMembers(
   assertStaff(actor, "view members");
   const page = Math.max(1, opts.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, opts.pageSize ?? 20));
-  const q = opts.q?.trim();
-  const where = q ? or(ilike(members.name, `%${q}%`), ilike(members.email, `%${q}%`)) : undefined;
+  const where = memberMatches(opts.q);
 
   const [items, [{ total }]] = await Promise.all([
     db
@@ -58,11 +65,10 @@ export async function listMembers(
 /** Small lookup for the "book a member" picker. */
 export async function searchMembers(db: DbOrTx, actor: Actor, q: string) {
   assertStaff(actor, "search members");
-  const term = q.trim();
   const rows = await db
     .select({ id: members.id, name: members.name, email: members.email, membershipExpiresOn: members.membershipExpiresOn })
     .from(members)
-    .where(term ? or(ilike(members.name, `%${term}%`), ilike(members.email, `%${term}%`)) : undefined)
+    .where(memberMatches(q))
     .orderBy(asc(members.name))
     .limit(10);
   return rows.map((m) => ({ ...m, state: membershipState(m.membershipExpiresOn) }));
@@ -88,7 +94,7 @@ export async function updateMember(db: DbOrTx, actor: Actor, id: number, input: 
     const [row] = await db
       .update(members)
       .set({ ...input, ...(input.email ? { email: input.email.trim().toLowerCase() } : {}) })
-      .where(and(eq(members.id, id)))
+      .where(eq(members.id, id))
       .returning();
     if (!row) throw notFound("Member not found.");
     return row;

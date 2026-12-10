@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import Link from "next/link";
 import { PayRateButton } from "@/components/pay/pay-rate";
 import { buttonClass } from "@/components/ui/button";
-import { Card, CardTitle, EmptyState, ErrorBanner, PageHeader } from "@/components/ui/card";
+import { Card, CardTitle, EmptyState, ErrorBanner, Figure, PageHeader } from "@/components/ui/card";
 import { formatPaise } from "@/lib/money";
 import { addMonths, formatMonth, formatSessionStart, isPlainMonth, todayInStudio } from "@/lib/time";
 import { isAdmin } from "@/server/actor";
@@ -172,14 +172,5 @@ function Lines({ lines }: { lines: PayLine[] }) {
         </table>
       </div>
     </Card>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md bg-surface-muted p-4 sm:p-5">
-      <dt className="text-small text-ink-muted">{label}</dt>
-      <dd className="text-h2 mt-1">{value}</dd>
-    </div>
   );
 }

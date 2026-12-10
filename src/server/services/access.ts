@@ -4,19 +4,21 @@ import type { DbOrTx } from "../db";
 import { sessions } from "../db/schema";
 import { forbidden, notFound } from "../errors";
 
+/** Sessions this person teaches, as primary or co-instructor. The one place that rule is written. */
+export const taughtBy = (userId: number): SQL => sql`(${sessions.primaryInstructorId} = ${userId} or exists (
+  select 1 from session_co_instructors ci
+  where ci.session_id = ${sessions.id} and ci.instructor_id = ${userId}))`;
+
 /**
  * Row filter for "sessions this actor may see": everything for staff; for an
  * instructor, sessions where they are primary or a co-instructor. Every list
  * query that touches sessions or bookings applies this on the server.
  */
 export function visibleSessionFilter(actor: Actor): SQL | undefined {
-  if (isStaff(actor)) return undefined;
-  return sql`(${sessions.primaryInstructorId} = ${actor.id} or exists (
-    select 1 from session_co_instructors ci
-    where ci.session_id = ${sessions.id} and ci.instructor_id = ${actor.id}))`;
+  return isStaff(actor) ? undefined : taughtBy(actor.id);
 }
 
-export async function canSeeSession(db: DbOrTx, actor: Actor, sessionId: number) {
+async function canSeeSession(db: DbOrTx, actor: Actor, sessionId: number) {
   if (isStaff(actor)) return true;
   const [row] = await db
     .select({ id: sessions.id })

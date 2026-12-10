@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -46,21 +45,6 @@ export function Button({
       {loading ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
       {children}
     </button>
-  );
-}
-
-export function ButtonLink({
-  href,
-  variant = "primary",
-  size = "md",
-  className,
-  children,
-  ...props
-}: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: Variant; size?: Size }) {
-  return (
-    <Link href={href} className={buttonClass(variant, size, className)} {...props}>
-      {children}
-    </Link>
   );
 }
 

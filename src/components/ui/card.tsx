@@ -61,3 +61,13 @@ export function ErrorBanner({ message }: { message: string | null | undefined })
     </p>
   );
 }
+
+/** One headline number. Goes inside a <dl>. Sized so a large total still fits on a phone. */
+export function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md bg-surface-muted p-4 sm:p-5">
+      <dt className="text-small text-ink-muted">{label}</dt>
+      <dd className="text-h2 mt-1">{value}</dd>
+    </div>
+  );
+}

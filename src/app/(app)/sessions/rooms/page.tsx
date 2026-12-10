@@ -2,7 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { WeekHeatmap } from "@/components/rooms/week-heatmap";
 import { Button, buttonClass } from "@/components/ui/button";
-import { Card, CardTitle, EmptyState, ErrorBanner, PageHeader } from "@/components/ui/card";
+import { Card, CardTitle, EmptyState, ErrorBanner, Figure, PageHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/form";
 import { addDays, formatPlainDate, isoWeekday, isPlainDate, todayInStudio } from "@/lib/time";
 import { isStaff } from "@/server/actor";
@@ -116,15 +116,6 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
           </p>
         </div>
       )}
-    </div>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md bg-surface-muted p-5">
-      <dt className="text-small text-ink-muted">{label}</dt>
-      <dd className="text-h1 mt-1">{value}</dd>
     </div>
   );
 }
