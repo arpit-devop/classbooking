@@ -55,6 +55,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // The tab just clicked lights up at once, without waiting for the server.
+  const [clicked, setClicked] = useState<string | null>(null);
+  useEffect(() => setClicked(null), [pathname]);
   const tabs = isAdmin(actor) ? ADMIN_TABS : isStaff(actor) ? STAFF_TABS : INSTRUCTOR_TABS;
   const initials = actor.name
     .split(" ")
@@ -74,13 +77,18 @@ export function AppShell({
           <nav aria-label="Main" className="order-3 w-full md:order-none md:mx-auto md:w-auto">
             <ul className="flex items-center gap-2 overflow-x-auto rounded-full bg-white/5 p-1.5">
               {tabs.map((t) => {
-                const active = isActive(pathname, t.href);
+                const active = clicked ? clicked === t.href : isActive(pathname, t.href);
                 const Icon = t.icon;
                 return (
                   <li key={t.href}>
                     <Link
                       href={t.href}
                       title={t.label}
+                      onClick={(e) => {
+                        // Ctrl, Cmd, Shift and Alt clicks open elsewhere; this page stays put.
+                        const here = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+                        if (here && pathname !== t.href) setClicked(t.href);
+                      }}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "press flex h-11 items-center gap-2 rounded-full px-3.5 text-small font-semibold transition-colors",
@@ -116,8 +124,12 @@ export function AppShell({
         </header>
 
         <main className="min-h-[70vh] bg-surface px-5 py-8 md:rounded-xl md:px-10 md:py-10">
-          <div key={pathname} className="page-enter">
-            {children}
+          {/* Dims only if the next page is slow. No loading.tsx here: React holds a
+              placeholder on screen for about 300ms, longer than most pages take. */}
+          <div aria-busy={!!clicked} className={cn("transition-opacity", clicked && "opacity-50 delay-150")}>
+            <div key={pathname} className="page-enter">
+              {children}
+            </div>
           </div>
         </main>
       </div>
