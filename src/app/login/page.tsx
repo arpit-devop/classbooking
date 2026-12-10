@@ -1,6 +1,8 @@
+import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
+import { buttonClass } from "@/components/ui/button";
 import { getActor } from "@/server/auth";
 import { LoginForm } from "./login-form";
 
@@ -39,10 +41,9 @@ export default async function LoginPage() {
         </div>
         <div className="bg-surface p-8 md:rounded-xl md:p-10">
           <LoginForm />
-          <p className="text-small text-ink-muted mt-6">
-            Looking for a class?{" "}
-            <Link href="/schedule" className="font-semibold text-primary-strong hover:underline">See the class schedule</Link>
-          </p>
+          <Link href="/schedule" className={buttonClass("outline", "md", "mt-4 w-full")}>
+            <CalendarDays size={18} aria-hidden /> View class schedule
+          </Link>
         </div>
       </div>
     </div>
