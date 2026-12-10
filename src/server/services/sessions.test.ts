@@ -5,12 +5,14 @@ import type { Db } from "../db";
 import { bookings, rooms } from "../db/schema";
 import { fixtures, freshDb } from "../test/db";
 import { createBooking } from "./bookings";
+import { setClassArchived } from "./classes";
 import {
   addCoInstructor,
   createSession,
   deleteSession,
   generateSessions,
   listSessions,
+  splitArchived,
   updateSession,
 } from "./sessions";
 
@@ -84,6 +86,22 @@ describe("capacity and deletion", () => {
     await createBooking(db, f.staff, { sessionId: f.session.id, memberId: f.m[0].id });
     await expect(deleteSession(db, f.staff, f.session.id)).rejects.toThrow(/can't be deleted/);
     expect(await db.select().from(bookings).where(eq(bookings.sessionId, f.session.id))).toHaveLength(1);
+  });
+});
+
+describe("sessions of archived classes", () => {
+  it("are left out by default but counted, and come back on request or on restore", async () => {
+    const ids = (r: { visible: { id: number }[] }) => r.visible.map((s) => s.id);
+    await setClassArchived(db, f.staff, f.cls.id, true);
+    const rows = await listSessions(db, f.ivy, { mine: true });
+    expect(ids(splitArchived(rows, false))).toEqual([]);
+    expect(splitArchived(rows, false).archivedCount).toBe(1);
+    expect(ids(splitArchived(rows, true))).toEqual([f.session.id]);
+
+    await setClassArchived(db, f.staff, f.cls.id, false);
+    const restored = splitArchived(await listSessions(db, f.ivy, { mine: true }), false);
+    expect(ids(restored)).toEqual([f.session.id]);
+    expect(restored.archivedCount).toBe(0);
   });
 });
 

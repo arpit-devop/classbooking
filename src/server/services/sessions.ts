@@ -168,6 +168,16 @@ export async function listSessions(
     .orderBy(opts.order === "desc" ? desc(sessions.startsAt) : asc(sessions.startsAt));
 }
 
+/**
+ * Split off sessions whose class is archived. Default lists leave them out but
+ * say how many there are, so a session that still has members booked on it is
+ * never hidden without a trace.
+ */
+export function splitArchived<T extends { classArchived: boolean }>(rows: T[], showArchived: boolean) {
+  const archivedCount = rows.filter((r) => r.classArchived).length;
+  return { visible: showArchived ? rows : rows.filter((r) => !r.classArchived), archivedCount };
+}
+
 export async function getSession(db: DbOrTx, actor: Actor, id: number) {
   await assertCanSeeSession(db, actor, id);
   const [row] = await db
