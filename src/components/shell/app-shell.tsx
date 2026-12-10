@@ -11,6 +11,7 @@ import {
   Sun,
   UserCog,
   Users,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -39,9 +40,12 @@ const INSTRUCTOR_TABS: Tab[] = [
   { href: "/my-sessions", label: "My sessions", icon: ListChecks },
   { href: "/sessions", label: "Schedule", icon: CalendarDays },
   { href: "/bookings", label: "Bookings", icon: BookOpenCheck },
+  { href: "/pay", label: "My pay", icon: Wallet },
 ];
 
 function isActive(pathname: string, href: string) {
+  // Pay sits under Accounts for the admin; instructors have their own tab for it.
+  if (href === "/accounts" && pathname === "/pay") return true;
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 

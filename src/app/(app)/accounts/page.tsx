@@ -1,4 +1,7 @@
+import { Wallet } from "lucide-react";
+import Link from "next/link";
 import { AccountActions, AddAccountButton } from "@/components/accounts/account-actions";
+import { buttonClass } from "@/components/ui/button";
 import { EmptyState, ErrorBanner, PageHeader } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { load, pageContext } from "@/server/page";
@@ -19,7 +22,14 @@ export default async function AccountsPage() {
       <PageHeader
         title="Accounts"
         subtitle={`${staff.length} studio staff, ${instructors.length} instructors`}
-        actions={<AddAccountButton />}
+        actions={
+          <>
+            <Link href="/pay" className={buttonClass("outline")}>
+              <Wallet size={18} aria-hidden /> Instructor pay
+            </Link>
+            <AddAccountButton />
+          </>
+        }
       />
       <div className="flex flex-col gap-10">
         <AccountTable title="Studio staff" rows={staff} />
