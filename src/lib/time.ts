@@ -30,6 +30,23 @@ export function isPlainDate(value: string | undefined): value is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
+/** True for a month written "YYYY-MM". */
+export function isPlainMonth(value: string | undefined): value is string {
+  return !!value && isPlainDate(`${value}-01`);
+}
+
+/** Move a "YYYY-MM" month forwards or backwards. */
+export function addMonths(month: string, n: number): string {
+  const d = new Date(`${month}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 7);
+}
+
+/** "December 2026" for a "YYYY-MM" month */
+export function formatMonth(month: string): string {
+  return formatInTimeZone(new Date(`${month}-01T12:00:00Z`), "UTC", "MMMM yyyy");
+}
+
 export function todayInStudio(now = new Date()): string {
   return studioDate(now);
 }

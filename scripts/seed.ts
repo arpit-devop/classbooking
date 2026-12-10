@@ -15,6 +15,7 @@ import {
   bookingEvents,
   bookings,
   classes,
+  instructorPayRates,
   members,
   rooms,
   sessionCoInstructors,
@@ -188,6 +189,20 @@ export async function seed(url: string) {
     .map((s, i) => ({ sessionId: s.id, instructorId: plans[i].co }))
     .filter((r): r is { sessionId: number; instructorId: number } => !!r.instructorId);
   if (coRows.length) await db.insert(sessionCoInstructors).values(coRows);
+
+  // Pay per session. Kabir had a raise this month, so last month shows the old rate.
+  const rates: [number, string, number][] = [
+    [ananya.id, addDays(firstDay, -30), 800],
+    [kabir.id, addDays(firstDay, -30), 700],
+    [kabir.id, today.slice(0, 7) + "-01", 750],
+    [leah.id, addDays(firstDay, -30), 900],
+    [dev.id, addDays(firstDay, -30), 850],
+  ];
+  await db.insert(instructorPayRates).values(
+    rates.map(([instructorId, effectiveFrom, rupees]) => ({
+      instructorId, effectiveFrom, amountPaise: rupees * 100, setById: staffAndInstructors[6].id,
+    })),
+  );
 
   // Bookings and their history.
   type EventSeed = typeof bookingEvents.$inferInsert;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isPlainDate } from "@/lib/time";
+import { isPlainDate, isPlainMonth } from "@/lib/time";
 import { bookingStatus, colorKey } from "./db/schema";
 import { MAX_PASSWORD_BYTES } from "./password";
 import { MANAGED_ROLES } from "./services/accounts";
@@ -80,6 +80,16 @@ export const accountUpdate = accountInput.pick({ name: true, email: true }).part
 export const passwordInput = z.object({ password });
 
 const realDate = z.string().refine(isPlainDate, "Use a real YYYY-MM-DD date");
+export const payRateInput = z.object({
+  /** Rupees per session. */
+  amount: z.number("Enter an amount").min(0, "Can't be negative").max(100_000, "At most 1,00,000 per session").multipleOf(0.01, "At most two decimals"),
+  from: realDate,
+});
+export const payRateRemoval = z.object({ from: realDate });
+export const payrollQuery = z.object({
+  month: z.string().refine(isPlainMonth, "Use a YYYY-MM month"),
+  instructorId: id.optional(),
+});
 export const utilizationQuery = z.object({ from: realDate, to: realDate });
 
 /** Turn URLSearchParams / Next searchParams into a plain object, dropping empty values. */

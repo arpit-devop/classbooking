@@ -29,6 +29,13 @@
       "when": 1796919181237,
       "tag": "0003_admin_role_and_deactivation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796921854723,
+      "tag": "0004_instructor_pay_rates",
+      "breakpoints": true
     }
   ]
 }

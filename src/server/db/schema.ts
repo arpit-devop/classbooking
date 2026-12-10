@@ -130,6 +130,29 @@ export const sessionCoInstructors = pgTable(
   ],
 );
 
+/**
+ * What an instructor earns per session, in paise, from a studio-local date on.
+ * A raise is a new row, so it never changes the pay for sessions before it.
+ */
+export const instructorPayRates = pgTable(
+  "instructor_pay_rates",
+  {
+    instructorId: integer("instructor_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    effectiveFrom: date("effective_from").notNull(),
+    amountPaise: integer("amount_paise").notNull(),
+    setById: integer("set_by_id")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.instructorId, t.effectiveFrom] }),
+    check("pay_rate_not_negative", sql`${t.amountPaise} >= 0`),
+  ],
+);
+
 export const members = pgTable(
   "members",
   {
