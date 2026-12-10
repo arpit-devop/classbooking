@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { isPlainDate } from "@/lib/time";
 import { bookingStatus, colorKey } from "./db/schema";
+import { MAX_PASSWORD_BYTES } from "./password";
+import { MANAGED_ROLES } from "./services/accounts";
 import { SORTS } from "./services/booking-search";
 
 const id = z.coerce.number().int().positive();
@@ -63,6 +65,19 @@ export const bookingQuery = z.object({
   page: z.coerce.number().int().min(1).optional(),
   pageSize: z.coerce.number().int().min(5).max(100).optional(),
 });
+
+export const password = z
+  .string({ error: "Enter a password" })
+  .min(8, "Use at least 8 characters")
+  .refine((p) => new TextEncoder().encode(p).length <= MAX_PASSWORD_BYTES, "Use a shorter password (72 characters at most)");
+export const accountInput = z.object({
+  name: z.string().trim().min(1, "Enter a name").max(120),
+  email: z.email("Enter a valid email"),
+  role: z.enum(MANAGED_ROLES),
+  password,
+});
+export const accountUpdate = accountInput.pick({ name: true, email: true }).partial();
+export const passwordInput = z.object({ password });
 
 const realDate = z.string().refine(isPlainDate, "Use a real YYYY-MM-DD date");
 export const utilizationQuery = z.object({ from: realDate, to: realDate });

@@ -86,6 +86,7 @@ export async function seed(url: string) {
       { email: "kabir@studio.test", name: "Kabir Singh", role: "instructor" as const, passwordHash },
       { email: "leah@studio.test", name: "Leah Fernandes", role: "instructor" as const, passwordHash },
       { email: "dev@studio.test", name: "Dev Malhotra", role: "instructor" as const, passwordHash },
+      { email: "admin@studio.test", name: "Nisha Verma", role: "admin" as const, passwordHash },
     ])
     .returning();
   const [maya, rohan, ananya, kabir, leah, dev] = staffAndInstructors;

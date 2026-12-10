@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { addDays, formatDay, formatPlainDate, isoWeekday, isPlainDate, studioDate, studioInstant, todayInStudio } from "@/lib/time";
+import { isStaff } from "@/server/actor";
 import { pageContext } from "@/server/page";
 import { listSessions, splitArchived } from "@/server/services/sessions";
 
@@ -44,15 +45,15 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHeader
-        title={actor.role === "staff" ? "Sessions" : "Schedule"}
-        subtitle={`${actor.role === "staff" ? "All rooms" : "Your sessions"} · week of ${formatPlainDate(monday)}`}
+        title={isStaff(actor) ? "Sessions" : "Schedule"}
+        subtitle={`${isStaff(actor) ? "All rooms" : "Your sessions"} · week of ${formatPlainDate(monday)}`}
         actions={
           <>
             <ArchivedToggle show={showArchived} count={archivedCount} href={href(selected, !showArchived)} />
             {selected !== today ? (
               <Link href={href(today)} className={buttonClass("outline")}>Today</Link>
             ) : null}
-            {actor.role === "staff" ? (
+            {isStaff(actor) ? (
               <>
                 <Link href="/sessions/rooms" className={buttonClass("outline")}>Room use</Link>
                 <Link href="/schedule" target="_blank" className={buttonClass("outline")}>Public schedule</Link>

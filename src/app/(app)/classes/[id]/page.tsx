@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/card";
 import { CAT } from "@/lib/colors";
 import { cn } from "@/lib/cn";
 import { todayInStudio } from "@/lib/time";
+import { isStaff } from "@/server/actor";
 import { load, pageContext } from "@/server/page";
 import { getClass } from "@/server/services/classes";
 import { listInstructors, listRooms, listSessions } from "@/server/services/sessions";
@@ -32,7 +33,7 @@ export default async function ClassPage({
     listRooms(db),
     listInstructors(db),
   ]);
-  const staff = actor.role === "staff";
+  const staff = isStaff(actor);
 
   return (
     <div>

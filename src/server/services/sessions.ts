@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lt, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import {
   addDays,
   daysBetween,
@@ -90,6 +90,7 @@ async function lockSchedule(tx: Tx) {
 async function assertInstructor(db: DbOrTx, userId: number) {
   const [u] = await db.select().from(users).where(eq(users.id, userId));
   if (!u || u.role !== "instructor") throw unprocessable("Choose an instructor account.");
+  if (u.deactivatedAt) throw unprocessable(`${u.name}'s account is deactivated. Choose another instructor.`);
   return u;
 }
 
@@ -245,7 +246,10 @@ export async function updateSession(
   assertStaff(actor, "edit sessions");
   return db.transaction(async (tx) => {
     const current = await lockSession(tx, id);
-    if (input.primaryInstructorId) await assertInstructor(tx, input.primaryInstructorId);
+    // Only checked when it changes, so a session still held by a deactivated instructor stays editable.
+    if (input.primaryInstructorId && input.primaryInstructorId !== current.primaryInstructorId) {
+      await assertInstructor(tx, input.primaryInstructorId);
+    }
     if (input.roomId) await assertRoom(tx, input.roomId);
 
     const startsAt =
@@ -433,10 +437,11 @@ export async function listRooms(db: DbOrTx) {
   return db.select().from(rooms).orderBy(asc(rooms.name));
 }
 
+/** Instructors who can be given sessions; deactivated accounts are left out. */
 export async function listInstructors(db: DbOrTx) {
   return db
     .select({ id: users.id, name: users.name, email: users.email })
     .from(users)
-    .where(eq(users.role, "instructor"))
+    .where(and(eq(users.role, "instructor"), isNull(users.deactivatedAt)))
     .orderBy(asc(users.name));
 }

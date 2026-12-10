@@ -5,6 +5,7 @@ import { buttonClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { CAT } from "@/lib/colors";
 import { cn } from "@/lib/cn";
+import { isStaff } from "@/server/actor";
 import { pageContext } from "@/server/page";
 import { listClasses } from "@/server/services/classes";
 
@@ -14,7 +15,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   const { actor, db } = await pageContext();
   const showArchived = (await searchParams).archived === "1";
   const classes = await listClasses(db, { includeArchived: showArchived });
-  const staff = actor.role === "staff";
+  const staff = isStaff(actor);
 
   return (
     <div>

@@ -1,13 +1,13 @@
 import "server-only";
 import bcrypt from "bcryptjs";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
 import { getDb, type Db } from "./db";
 import { authSessions, users } from "./db/schema";
 import type { Actor } from "./actor";
-import { unauthorized } from "./errors";
+import { forbidden, unauthorized } from "./errors";
 
 export const SESSION_COOKIE = "sb_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -15,10 +15,6 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 let dummyHash: string | undefined;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
-
-export async function hashPassword(password: string) {
-  return bcrypt.hash(password, 10);
-}
 
 /** Returns the new session token, or null when the credentials don't match. */
 export async function login(db: Db, email: string, password: string) {
@@ -30,6 +26,8 @@ export async function login(db: Db, email: string, password: string) {
   dummyHash ??= await bcrypt.hash("not-a-real-password", 10);
   const ok = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
   if (!user || !ok) return null;
+  // Only said after the right password, so it doesn't reveal which emails have accounts.
+  if (user.deactivatedAt) throw forbidden("This account is deactivated. Ask the studio admin to turn it back on.");
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
@@ -50,7 +48,7 @@ export async function actorFromToken(db: Db, token: string): Promise<Actor | nul
     .select({ id: users.id, name: users.name, email: users.email, role: users.role })
     .from(authSessions)
     .innerJoin(users, eq(users.id, authSessions.userId))
-    .where(and(eq(authSessions.tokenHash, sha256(token)), gt(authSessions.expiresAt, new Date())));
+    .where(and(eq(authSessions.tokenHash, sha256(token)), gt(authSessions.expiresAt, new Date()), isNull(users.deactivatedAt)));
   return row ?? null;
 }
 

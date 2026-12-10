@@ -7,6 +7,7 @@ import { CapacityColumns } from "@/components/sessions/capacity-columns";
 import { Card, CardTitle, EmptyState } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { addDays, formatDay, formatPlainDate, studioInstant, studioTime, todayInStudio } from "@/lib/time";
+import { isStaff } from "@/server/actor";
 import { pageContext } from "@/server/page";
 import { listAlerts } from "@/server/services/alerts";
 import { getDashboard } from "@/server/services/dashboard";
@@ -20,7 +21,7 @@ export default async function DashboardPage() {
   const [d, todaySessions, alerts] = await Promise.all([
     getDashboard(db, actor),
     listSessions(db, actor, { from: studioInstant(today, "00:00"), to: studioInstant(addDays(today, 1), "00:00") }),
-    actor.role === "staff" ? listAlerts(db, actor) : Promise.resolve([]),
+    isStaff(actor) ? listAlerts(db, actor) : Promise.resolve([]),
   ]);
   const next = todaySessions.find((s) => new Date(s.startsAt).getTime() > Date.now());
   const settled = d.byStatus.filter((r) => r.status === "attended" || r.status === "no_show");
@@ -34,7 +35,7 @@ export default async function DashboardPage() {
         <p className="text-overline text-ink-muted">{formatDay(new Date())}</p>
         <h1 className="text-h1">Hello, {actor.name.split(" ")[0]}</h1>
         <p className="text-small text-ink-muted mt-1">
-          {actor.role === "staff" ? "Here's the whole studio today." : "Here's how your sessions are going."}
+          {isStaff(actor) ? "Here's the whole studio today." : "Here's how your sessions are going."}
         </p>
       </div>
 
@@ -96,14 +97,14 @@ export default async function DashboardPage() {
       {/* Row 2: bookings by class | membership alerts. */}
       <div
         className={`mt-6 grid items-stretch gap-6 animate-[rise-in_var(--dur-base)_var(--ease-out)_320ms_both] ${
-          actor.role === "staff" ? "lg:grid-cols-[1.3fr_1fr]" : ""
+          isStaff(actor) ? "lg:grid-cols-[1.3fr_1fr]" : ""
         }`}
       >
         <Card className="h-full bg-surface-muted shadow-none">
           <CardTitle overline="Excluding cancelled" title="Bookings by class" />
-          <ClassBreakdown rows={d.byClass} twoColumn={actor.role !== "staff"} />
+          <ClassBreakdown rows={d.byClass} twoColumn={!isStaff(actor)} />
         </Card>
-        {actor.role === "staff" ? (
+        {isStaff(actor) ? (
           <Card className="flex h-full flex-col bg-surface-muted shadow-none">
             <CardTitle
               overline="Memberships"

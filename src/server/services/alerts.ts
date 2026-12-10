@@ -1,6 +1,6 @@
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { addDays, todayInStudio } from "@/lib/time";
-import { assertStaff, type Actor } from "../actor";
+import { assertStaff, isStaff, type Actor } from "../actor";
 import { clock } from "../clock";
 import type { DbOrTx } from "../db";
 import { memberAlertDismissals, members } from "../db/schema";
@@ -39,7 +39,7 @@ export async function listAlerts(db: DbOrTx, actor: Actor) {
 
 /** Badge count for the nav. Instructors don't manage memberships, so theirs is 0. */
 export async function alertCount(db: DbOrTx, actor: Actor) {
-  if (actor.role !== "staff") return 0;
+  if (!isStaff(actor)) return 0;
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(members)

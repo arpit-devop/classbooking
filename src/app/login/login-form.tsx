@@ -7,6 +7,7 @@ import { Field, Input } from "@/components/ui/form";
 import { api } from "@/lib/api";
 
 const DEMO = [
+  { label: "Admin", email: "admin@studio.test" },
   { label: "Studio staff", email: "maya@studio.test" },
   { label: "Instructor", email: "ananya@studio.test" },
 ];

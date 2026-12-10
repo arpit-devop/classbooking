@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatSessionStart, formatTimestamp } from "@/lib/time";
 import type { BookingStatus } from "@/server/db/schema";
 import { STATUS_LABEL } from "@/server/domain/booking-rules";
+import { isStaff } from "@/server/actor";
 import { pageContext } from "@/server/page";
 import { searchBookings, type BookingSort } from "@/server/services/booking-search";
 import { listClasses } from "@/server/services/classes";
@@ -70,7 +71,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <div>
       <PageHeader
         title="Bookings"
-        subtitle={actor.role === "staff" ? "Every booking across the studio." : "Bookings on sessions you teach."}
+        subtitle={isStaff(actor) ? "Every booking across the studio." : "Bookings on sessions you teach."}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">

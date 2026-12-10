@@ -1,6 +1,6 @@
 import { and, asc, count, eq, ne, sql } from "drizzle-orm";
 import { formatPlainDate, formatSessionStart, todayInStudio } from "@/lib/time";
-import { assertStaff, type Actor } from "../actor";
+import { assertStaff, isStaff, type Actor } from "../actor";
 import type { DbOrTx, Tx } from "../db";
 import {
   bookingEvents,
@@ -290,19 +290,19 @@ export async function getBookingDetail(db: DbOrTx, actor: Actor, bookingId: numb
 
   const ctx = sessionContext(row);
   const actions = allowedTransitions(row.status, ctx).filter(
-    (t) => actor.role === "staff" || t !== "cancelled",
+    (t) => isStaff(actor) || t !== "cancelled",
   );
   const waiting = row.status === "waitlisted" && !ctx.sessionStarted;
   const { publicToken, ...visible } = row;
   return {
     ...visible,
     // The member's private link is for staff to hand out, so instructors don't get it.
-    publicToken: actor.role === "staff" ? publicToken : null,
+    publicToken: isStaff(actor) ? publicToken : null,
     waitlist: waiting ? ((await waitlistPositions(db, row.sessionId)).get(row.id) ?? null) : null,
     timeline,
     actions,
     cancelNeedsReason: cancelNeedsReason(row.status, ctx),
-    canAddNote: actor.role === "staff",
+    canAddNote: isStaff(actor),
   };
 }
 

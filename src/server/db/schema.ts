@@ -14,7 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const userRole = pgEnum("user_role", ["staff", "instructor"]);
+export const userRole = pgEnum("user_role", ["staff", "instructor", "admin"]);
 export const bookingStatus = pgEnum("booking_status", [
   "booked",
   "waitlisted",
@@ -37,6 +37,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   role: userRole("role").notNull(),
+  /** Set when an admin turns the account off. Accounts are never deleted: history names them. */
+  deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

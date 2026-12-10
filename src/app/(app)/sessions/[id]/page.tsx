@@ -10,6 +10,7 @@ import { EmptyState, ErrorBanner } from "@/components/ui/card";
 import { CAT } from "@/lib/colors";
 import { cn } from "@/lib/cn";
 import { formatDay, formatTimeRange, studioDate, studioTime } from "@/lib/time";
+import { isStaff } from "@/server/actor";
 import { allowedTransitions, cancelNeedsReason } from "@/server/domain/booking-rules";
 import { load, pageContext } from "@/server/page";
 import { listSessionBookings, sessionContext } from "@/server/services/bookings";
@@ -29,7 +30,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     );
   }
   const s = res.data;
-  const staff = actor.role === "staff";
+  const staff = isStaff(actor);
   const [bookings, places, rooms, instructors] = await Promise.all([
     listSessionBookings(db, actor, id),
     waitlistPositions(db, id), // getSession above already checked access
@@ -50,6 +51,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     actions: allowedTransitions(b.status, ctx).filter((t) => staff || t !== "cancelled"),
     cancelNeedsReason: cancelNeedsReason(b.status, ctx),
   }));
+  // A deactivated instructor isn't offered for new sessions, but must stay in this
+  // session's own list, or the form would show someone else as its instructor.
+  const instructorOptions = instructors.some((i) => i.id === s.primaryInstructorId)
+    ? instructors
+    : [{ id: s.primaryInstructorId, name: `${s.instructorName} (deactivated)` }, ...instructors];
   const full = s.bookedCount >= s.capacity;
   const toSettle = bookings.filter((b) => b.status === "booked").length;
 
@@ -128,7 +134,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
               sessionId={s.id}
               classId={s.classId}
               rooms={rooms.map((r) => ({ id: r.id, name: r.name }))}
-              instructors={instructors.map((i) => ({ id: i.id, name: i.name }))}
+              instructors={instructorOptions.map((i) => ({ id: i.id, name: i.name }))}
               initial={{
                 date: studioDate(new Date(s.startsAt)),
                 time: studioTime(new Date(s.startsAt)),

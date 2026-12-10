@@ -9,12 +9,13 @@ import {
   LogOut,
   Moon,
   Sun,
+  UserCog,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Actor } from "@/server/actor";
+import { isAdmin, isStaff, ROLE_LABEL, type Actor } from "@/server/actor";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 
@@ -27,6 +28,11 @@ const STAFF_TABS: Tab[] = [
   { href: "/bookings", label: "Bookings", icon: BookOpenCheck },
   { href: "/members", label: "Members", icon: Users },
   { href: "/alerts", label: "Alerts", icon: Bell },
+];
+// Accounts takes the Alerts slot so the bar still fits; alerts stay on the bell, with its count.
+const ADMIN_TABS: Tab[] = [
+  ...STAFF_TABS.filter((t) => t.href !== "/alerts"),
+  { href: "/accounts", label: "Accounts", icon: UserCog },
 ];
 const INSTRUCTOR_TABS: Tab[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -49,7 +55,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const tabs = actor.role === "staff" ? STAFF_TABS : INSTRUCTOR_TABS;
+  const tabs = isAdmin(actor) ? ADMIN_TABS : isStaff(actor) ? STAFF_TABS : INSTRUCTOR_TABS;
   const initials = actor.name
     .split(" ")
     .map((p) => p[0])
@@ -94,10 +100,10 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-3 md:ml-0">
             <ThemeToggle />
-            {actor.role === "staff" ? <AlertsBell count={alertCount} /> : null}
+            {isStaff(actor) ? <AlertsBell count={alertCount} /> : null}
             <div className="hidden text-right sm:block">
               <p className="text-small font-semibold text-ink-on-shell">{actor.name}</p>
-              <p className="text-caption text-ink-on-shell-muted capitalize">{actor.role === "staff" ? "Studio staff" : "Instructor"}</p>
+              <p className="text-caption text-ink-on-shell-muted capitalize">{ROLE_LABEL[actor.role]}</p>
             </div>
             <span
               aria-hidden

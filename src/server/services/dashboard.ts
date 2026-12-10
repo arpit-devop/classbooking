@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { STUDIO_TZ } from "@/lib/time";
-import type { Actor } from "../actor";
+import { isStaff, type Actor } from "../actor";
 import type { DbOrTx } from "../db";
 
 /**
@@ -12,7 +12,7 @@ import type { DbOrTx } from "../db";
 export async function getDashboard(db: DbOrTx, actor: Actor) {
   const tz = STUDIO_TZ;
   const scope =
-    actor.role === "staff"
+    isStaff(actor)
       ? sql`true`
       : sql`(s.primary_instructor_id = ${actor.id} or exists (
           select 1 from session_co_instructors ci where ci.session_id = s.id and ci.instructor_id = ${actor.id}))`;

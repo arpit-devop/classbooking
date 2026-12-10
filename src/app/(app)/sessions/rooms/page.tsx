@@ -5,6 +5,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardTitle, EmptyState, ErrorBanner, PageHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/form";
 import { addDays, formatPlainDate, isoWeekday, isPlainDate, todayInStudio } from "@/lib/time";
+import { isStaff } from "@/server/actor";
 import { load, pageContext } from "@/server/page";
 import { CLOSE_HOUR, getRoomUtilization, OPEN_HOUR } from "@/server/services/room-utilization";
 
@@ -33,7 +34,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
       </Link>
       <PageHeader title="Room use" subtitle={`${formatPlainDate(from)} to ${formatPlainDate(to)}`} />
 
-      {actor.role === "staff" ? (
+      {isStaff(actor) ? (
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {presets.map((p) => {
