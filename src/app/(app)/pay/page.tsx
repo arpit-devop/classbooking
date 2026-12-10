@@ -66,8 +66,9 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       <div className="flex flex-col gap-6">
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Figure label={everyone ? "Total pay" : "Pay"} value={formatPaise(data.totals.payPaise)} />
-          <Figure label={everyone ? "Sessions taught" : "Sessions"} value={String(data.totals.sessions)} />
-          <Figure label="Of those, as co-instructor" value={String(data.totals.coTaught)} />
+          {/* A co-taught session pays two people but is still one session, so count by its primary. */}
+          <Figure label="Sessions" value={String(everyone ? data.totals.led : data.totals.sessions)} />
+          <Figure label={everyone ? "Co-instructor spots" : "Of those, as co-instructor"} value={String(data.totals.coTaught)} />
           {person ? (
             <Figure label="Rate now" value={person.currentRatePaise === null ? "Not set" : formatPaise(person.currentRatePaise)} />
           ) : (
@@ -176,9 +177,9 @@ function Lines({ lines }: { lines: PayLine[] }) {
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md bg-surface-muted p-5">
+    <div className="rounded-md bg-surface-muted p-4 sm:p-5">
       <dt className="text-small text-ink-muted">{label}</dt>
-      <dd className="text-h1 mt-1">{value}</dd>
+      <dd className="text-h2 mt-1 sm:text-h1">{value}</dd>
     </div>
   );
 }
