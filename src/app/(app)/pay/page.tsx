@@ -179,7 +179,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-surface-muted p-4 sm:p-5">
       <dt className="text-small text-ink-muted">{label}</dt>
-      <dd className="text-h2 mt-1 sm:text-h1">{value}</dd>
+      <dd className="text-h2 mt-1">{value}</dd>
     </div>
   );
 }
