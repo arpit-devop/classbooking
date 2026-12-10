@@ -96,6 +96,35 @@ describe("cancel and promote", () => {
   });
 });
 
+describe("cancelling after the session started", () => {
+  it("needs a reason, records it, and promotes nobody", async () => {
+    const a = await book(0);
+    await book(1);
+    const c = await book(2); // waitlisted
+    clock.now = () => new Date(Date.now() + 3 * 86_400_000);
+
+    await expect(cancelBooking(db, f.staff, a.booking.id)).rejects.toMatchObject({ status: 422 });
+    await expect(cancelBooking(db, f.staff, a.booking.id, "  ")).rejects.toThrow(/needs a reason/);
+    expect((await getBookingDetail(db, f.staff, a.booking.id)).status).toBe("booked");
+
+    const res = await cancelBooking(db, f.staff, a.booking.id, " Called ahead ");
+    expect(res.promoted).toEqual([]);
+    const detail = await getBookingDetail(db, f.staff, a.booking.id);
+    expect(detail.status).toBe("cancelled");
+    expect(detail.timeline.at(-1)).toMatchObject({
+      oldStatus: "booked", newStatus: "cancelled", note: "Called ahead", actorName: "Sam Staff",
+    });
+    expect((await getBookingDetail(db, f.staff, c.booking.id)).status).toBe("waitlisted");
+  });
+
+  it("stays staff-only, even for the session's own instructor", async () => {
+    const a = await book(0);
+    clock.now = () => new Date(Date.now() + 3 * 86_400_000);
+    await expect(cancelBooking(db, f.ivy, a.booking.id, "Called ahead")).rejects.toMatchObject({ status: 403 });
+    expect((await getBookingDetail(db, f.ivy, a.booking.id)).actions).toEqual(["attended", "no_show"]);
+  });
+});
+
 describe("settle", () => {
   it("only after the session starts, and instructors on the session may do it", async () => {
     const a = await book(0);

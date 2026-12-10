@@ -4,7 +4,7 @@
  * buttons to show, so both always agree on what is legal.
  *
  *   (new) ──► booked ──cancel──► cancelled
- *     │         │ └─(after start)─► attended | no_show
+ *     │         │ └─(after start)─► attended | no_show | cancelled (reason required)
  *     └(full)─► waitlisted ──cancel──► cancelled
  *               waitlisted ──(auto-promote, system only)──► booked
  */
@@ -44,12 +44,8 @@ export function transitionError(
       : `Booking was already settled as ${STATUS_LABEL[from]}; settled bookings can't change status.`;
   }
 
-  if (to === "cancelled") {
-    if (from === "booked" && ctx.sessionStarted) {
-      return `Can't cancel: the session already started (${ctx.sessionStartLabel}). Mark it Attended or No Show instead.`;
-    }
-    return null; // booked (before start) or waitlisted (any time)
-  }
+  // Booked or waitlisted, at any time; see `cancelReasonError` for late cancels.
+  if (to === "cancelled") return null;
 
   // to is attended | no_show
   if (from !== "booked") {
@@ -59,6 +55,25 @@ export function transitionError(
     return `Can't mark attendance before the session starts (${ctx.sessionStartLabel}).`;
   }
   return null;
+}
+
+/**
+ * Cancelling a booked spot after the session started is a correction to the
+ * attendance record, so it must say why. Otherwise a no-show could quietly be
+ * turned into a cancellation and disappear from the no-show numbers.
+ */
+export function cancelNeedsReason(from: BookingStatus, ctx: TransitionContext): boolean {
+  return from === "booked" && ctx.sessionStarted;
+}
+
+/** Why a cancellation with this reason is refused, or null if it is fine. */
+export function cancelReasonError(
+  from: BookingStatus,
+  reason: string | undefined,
+  ctx: TransitionContext,
+): string | null {
+  if (!cancelNeedsReason(from, ctx) || reason?.trim()) return null;
+  return `The session already started (${ctx.sessionStartLabel}), so cancelling needs a reason. If the member just didn't come, mark it No Show instead.`;
 }
 
 export function allowedTransitions(from: BookingStatus, ctx: TransitionContext): ManualTarget[] {

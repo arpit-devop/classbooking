@@ -13,6 +13,8 @@ import {
 } from "../db/schema";
 import {
   allowedTransitions,
+  cancelNeedsReason,
+  cancelReasonError,
   isMembershipExpired,
   STATUS_LABEL,
   transitionError,
@@ -190,14 +192,21 @@ async function loadForChange(tx: Tx, actor: Actor, bookingId: number) {
   return { booking, session, member };
 }
 
+/**
+ * Cancel a booking (staff only). Before the session starts this frees the spot
+ * for the waitlist. Afterwards a reason is required, it is kept in the history,
+ * and nobody is promoted into a session that is already under way.
+ */
 export async function cancelBooking(db: DbOrTx, actor: Actor, bookingId: number, note?: string) {
   assertStaff(actor, "cancel bookings");
   return db.transaction(async (tx) => {
     const { booking, session, member } = await loadForChange(tx, actor, bookingId);
-    const error = transitionError(booking.status, "cancelled", sessionContext(session));
+    const ctx = sessionContext(session);
+    const error =
+      transitionError(booking.status, "cancelled", ctx) ?? cancelReasonError(booking.status, note, ctx);
     if (error) throw unprocessable(error);
 
-    await recordStatusChange(tx, booking.id, booking.status, "cancelled", actor.id, note || undefined);
+    await recordStatusChange(tx, booking.id, booking.status, "cancelled", actor.id, note?.trim() || undefined);
     const promoted =
       booking.status === "booked"
         ? await promoteFromWaitlist(tx, session, actor, `${member.name} cancelled.`)
@@ -281,7 +290,13 @@ export async function getBookingDetail(db: DbOrTx, actor: Actor, bookingId: numb
   const actions = allowedTransitions(row.status, ctx).filter(
     (t) => actor.role === "staff" || t !== "cancelled",
   );
-  return { ...row, timeline, actions, canAddNote: actor.role === "staff" };
+  return {
+    ...row,
+    timeline,
+    actions,
+    cancelNeedsReason: cancelNeedsReason(row.status, ctx),
+    canAddNote: actor.role === "staff",
+  };
 }
 
 /** Bookings on one session, for the session page and CSV export. */

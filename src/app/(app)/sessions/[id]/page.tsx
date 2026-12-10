@@ -10,7 +10,7 @@ import { EmptyState, ErrorBanner } from "@/components/ui/card";
 import { CAT } from "@/lib/colors";
 import { cn } from "@/lib/cn";
 import { formatDay, formatTimeRange, studioDate, studioTime } from "@/lib/time";
-import { allowedTransitions } from "@/server/domain/booking-rules";
+import { allowedTransitions, cancelNeedsReason } from "@/server/domain/booking-rules";
 import { load, pageContext } from "@/server/page";
 import { listSessionBookings, sessionContext } from "@/server/services/bookings";
 import { getSession, listInstructors, listRooms } from "@/server/services/sessions";
@@ -44,6 +44,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     memberEmail: b.memberEmail,
     // Same rules the API enforces; instructors may only settle, not cancel.
     actions: allowedTransitions(b.status, ctx).filter((t) => staff || t !== "cancelled"),
+    cancelNeedsReason: cancelNeedsReason(b.status, ctx),
   }));
   const full = s.bookedCount >= s.capacity;
   const toSettle = bookings.filter((b) => b.status === "booked").length;

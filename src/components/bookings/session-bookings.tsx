@@ -15,6 +15,7 @@ export type SessionBookingRow = {
   memberName: string;
   memberEmail: string;
   actions: ManualTarget[];
+  cancelNeedsReason: boolean;
 };
 
 export function SessionBookings({ rows }: { rows: SessionBookingRow[] }) {
@@ -46,7 +47,12 @@ export function SessionBookings({ rows }: { rows: SessionBookingRow[] }) {
                 </td>
                 <td className="px-4 py-2 tabular text-ink-muted">{formatTimestamp(r.createdAt)}</td>
                 <td className="px-4 py-2">
-                  <BookingActions bookingId={r.id} actions={r.actions} memberName={r.memberName} />
+                  <BookingActions
+                    bookingId={r.id}
+                    actions={r.actions}
+                    memberName={r.memberName}
+                    cancelNeedsReason={r.cancelNeedsReason}
+                  />
                 </td>
               </tr>
             );

@@ -43,7 +43,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             {state !== "active" ? <StatusBadge status={state} className="ml-2" /> : null}
           </p>
         </div>
-        <BookingActions bookingId={b.id} actions={b.actions} memberName={b.memberName} size="md" />
+        <BookingActions
+          bookingId={b.id}
+          actions={b.actions}
+          memberName={b.memberName}
+          cancelNeedsReason={b.cancelNeedsReason}
+          size="md"
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
