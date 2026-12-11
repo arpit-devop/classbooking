@@ -7,7 +7,7 @@
 
 ## Notes for the reviewer
 
-- Use the staff and instructor demo accounts on the login page. Each has a one-click fill button. The admin login is shared privately.
+- Use the staff and instructor demo accounts on the login page. Each has a one-click fill button.
 - The app runs on Vercel with Neon Postgres. Neon's free tier suspends the database after about 5 minutes idle, so **the first request after a quiet period can take a few seconds** while it wakes.
 - The demo data is dated relative to the day it was seeded. It includes 8 weeks of history, 2 weeks ahead, expired and expiring members, full sessions with waitlists, and sessions earlier today still to be marked.
 - Good things to try:
@@ -19,11 +19,10 @@
 
 ## Demo credentials
 
-Password for the staff and instructor accounts: `studio123`. The live admin password is shared privately, so a visitor cannot lock others out. A local copy seeded with `npm run db:reset` uses `studio123` for the admin too.
+Password for the staff and instructor accounts: `studio123`. Admin access is available on request.
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@studio.test | Shared privately |
 | Studio staff | maya@studio.test | studio123 |
 | Studio staff | rohan@studio.test | studio123 |
 | Instructor (primary on Yoga) | ananya@studio.test | studio123 |
