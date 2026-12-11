@@ -7,7 +7,8 @@ I used Claude Code, an AI coding agent in my editor, for scaffolding, implementa
 ## 1. Understanding the assignment and choosing a stack
 
 ### Prompt
-# Here i submitted a prd document that i made first.
+Here i submitted a prd document that i made first.
+
 > connect to  github  and … give key points of the assignment
 
 > i am thinking of using nextjs what tech stack would be better .
@@ -35,8 +36,6 @@ I kept Next.js and told it not to add itself as a co-author on commits.
 
 > dont add env file and docs in the commit 
 
-> 
-
 ### Result
 
 It built the schema, services, tests, API routes and UI. It also proposed answers to the PRD's open questions, which I reviewed and recorded in `decisions.md` (Decision 7). It made one change from my PRD: it stored `starts_at timestamptz` instead of `date` + `start_time`. I accepted the reasoning (Decision 5).
@@ -63,7 +62,7 @@ Verified with 35 tests against real Postgres. These cover booking races, waitlis
 
 ### Result
 
-The first attempt filled the empty space. It made the attendance card blue in chart view and pink in table view. The cards were too tall, though, The second attempt shortened the cards and redrew both images.
+The first attempt filled the empty space. It made the attendance card blue in chart view and pink in table view. The cards were too tall, though. The second attempt shortened the cards and redrew both images.
 
 ---
 
@@ -132,9 +131,7 @@ it deployed with the Vercel CLI and Vercel's Neon integration. It pointed out th
 
 > [Pasted the remaining stretch ideas]
 >
-
-
- whatcan be done in the time 
+> whatcan be done in the time 
 
 > review the code and check for security concerns if any and check if the code is understadable or can the code be reduced
 
@@ -163,7 +160,7 @@ Verified with 88 passing tests against real Postgres. 88 API responses compared 
 
 > push 4 and 5 to github and fixes of live site
 
- their have been 2 released recently . check which one will be good .
+> their have been 2 released recently . check which one will be good .
 
 > yes do it
 
