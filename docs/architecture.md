@@ -20,9 +20,9 @@ Browser ──HTTP──► Next.js (Vercel)
                               PostgreSQL (Neon)
 ```
 
-Layering is **routes → services → data**. Routes and pages are thin: they never contain rules. Every service that returns or changes private data takes an `actor` (the signed-in user) and checks permissions itself. The only services without one are in `public.ts`, for the public schedule and the member link. A rule then holds no matter which page or endpoint calls the service: an instructor calling `POST /api/bookings` directly gets the same 403 the UI would have hidden the button for.
+Layering is **routes → services → data**. Routes and pages never contain rules. Every service that returns or changes private data takes an `actor` (the signed-in user) and checks permissions itself. The only services without one are in `public.ts`, for the public schedule and the member link. So a rule holds whichever page or endpoint calls the service. An instructor who calls `POST /api/bookings` directly gets a 403, even though the UI never shows them the button.
 
-**Reads vs writes.** Pages are server components that call services directly. That's one less network hop, and nothing goes over the wire except rendered HTML/RSC. Every mutation goes through the JSON API from a client component. After the server confirms, the client calls `router.refresh()` so the server components re-render with fresh data. Nothing changes on screen before the server confirms (the design system's motion rule 6).
+**Reads vs writes.** Pages are server components that call services directly. That saves a network hop, and only rendered HTML/RSC goes to the browser. Every mutation goes through the JSON API from a client component. After the server confirms, the client calls `router.refresh()` so the server components re-render with fresh data. Nothing changes on screen before the server confirms (the design system's motion rule 6).
 
 ## Where each piece runs
 
@@ -54,8 +54,8 @@ Layering is **routes → services → data**. Routes and pages are thin: they ne
 ## What I deliberately did not build
 
 - **Member logins and self-service booking.** Members are records only, as the brief says. A public schedule and a private link per booking cover the viewing part without accounts.
-- **A room management screen.** Rooms come from the seed. Staff and instructor accounts do have one, for the admin.
+- **A room management screen.** Rooms come from the seed. Staff and instructor accounts do have a management screen, for the admin.
 - **Hard-deleting bookings, or sessions that have bookings.** History is permanent, so a session with bookings can be edited but not deleted.
 - **Real-time updates (websockets).** Two staff members looking at the same session see each other's changes on refresh. Correctness doesn't depend on it, because the database lock serialises the writes.
-- **A separate API server.** A second deploy, CORS and a second auth story, for no gain at this size.
+- **A separate API server.** It would mean a second deploy, CORS and a second auth setup, for no gain at this size.
 - **Credit-based pricing, reminder messages and instructor swaps.** Credits would change the booking and cancellation rules that the core goals depend on. Reminders need an email service and scheduled jobs. Swaps need a request and approval flow. The stretch ideas I did build came after all ten goals and are listed in `SUBMISSION.md`.

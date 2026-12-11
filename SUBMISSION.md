@@ -8,8 +8,8 @@
 ## Notes for the reviewer
 
 - Use the staff and instructor demo accounts on the login page. Each has a one-click fill button. The admin login is shared privately.
-- The app runs on Vercel with Neon Postgres. Neon's free tier suspends the database after about 5 minutes idle, so **the first request after a quiet period can take a few seconds** while it wakes. It isn't broken.
-- The seed is relative to the day it was run. It includes 8 weeks of history, 2 weeks ahead, expired and expiring members, full sessions with waitlists, and sessions earlier today still to be marked.
+- The app runs on Vercel with Neon Postgres. Neon's free tier suspends the database after about 5 minutes idle, so **the first request after a quiet period can take a few seconds** while it wakes.
+- The demo data is dated relative to the day it was seeded. It includes 8 weeks of history, 2 weeks ahead, expired and expiring members, full sessions with waitlists, and sessions earlier today still to be marked.
 - Good things to try:
   - As staff, open a full session and cancel a Booked row: the earliest eligible waitlisted member is promoted, and the toast names them.
   - Try booking Priya Nair, whose membership is expired.
@@ -38,7 +38,7 @@ Password for the staff and instructor accounts: `studio123`. The live admin pass
 | Frontend | Next.js 15 App Router, React 19, Tailwind v4 mapped to the Studio Booking design tokens, lucide icons | Server components render data directly; the design system's tokens become utilities, so there are no hex values in components |
 | Backend | Next.js route handlers plus a service layer; Drizzle ORM; zod validation; own cookie sessions with bcrypt | One deploy; every rule and permission check lives in services the API and pages both use |
 | Database | PostgreSQL 17 (Neon); embedded Postgres locally and in tests | Row locks, partial unique indexes, triggers and `at time zone` carry the integrity rules |
-| Hosting | Vercel (app) + Neon (database), both free tiers | No always-on server to sleep; Neon wakes in seconds |
+| Hosting | Vercel (app) + Neon (database), both free tiers | No app server that sleeps when idle; Neon wakes in seconds |
 
 ## Goal checklist
 

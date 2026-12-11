@@ -81,8 +81,7 @@ Indexes: starts_at, class_id, primary_instructor_id, room_id.
 | created_at | timestamptz | "booked at"; also the waitlist order |
 | updated_at | timestamptz | |
 | created_by_id | int → users | |
-
-`public_token` (uuid, unique, random default) is the secret in a member's `/b/<token>` link.
+| public_token | uuid, unique | random default; the secret in a member's `/b/<token>` link |
 
 Indexes: partial unique `(session_id, member_id) WHERE status <> 'cancelled'`; `(session_id, status, created_at)`; member_id; created_at.
 
@@ -106,7 +105,7 @@ A trigger rejects every UPDATE, DELETE and TRUNCATE on this table.
 - One-to-many: class → sessions, session → bookings, member → bookings, booking → booking_events, user → auth_sessions, room → sessions, user (primary instructor) → sessions, member → alert dismissals, instructor → pay rates.
 - Many-to-many: sessions ↔ instructors, through `session_co_instructors`. The primary instructor is a plain FK on `sessions`, not a row in the join table. "Exactly one primary" is then a NOT NULL column instead of a constraint on a set.
 
-## Database vs application: where the line is
+## What the database enforces and what the application enforces
 
 **The database enforces anything whose violation would corrupt data even if the application had a bug:**
 - foreign keys, with `restrict` so history can't be orphaned;
@@ -118,7 +117,7 @@ A trigger rejects every UPDATE, DELETE and TRUNCATE on this table.
 - the composite PK on co-instructors, so nobody is added twice.
 
 **The application enforces rules that need context or a readable explanation:**
-- **Capacity.** Not a CHECK, because "booked count ≤ capacity" spans rows. It's enforced by locking the session row in every transaction that changes the count, which serialises them.
+- **Capacity.** This can't be a CHECK, because "booked count ≤ capacity" spans rows. It's enforced by locking the session row in every transaction that changes the count, which serialises them.
 - **Legal status transitions.** They depend on the clock (has the session started?) and need a sentence back for the user. They live in `booking-rules.ts`.
 - **Expired-membership checks.** They depend on "today" in the studio timezone.
 - **Room and instructor overlap.** This is checked in a query under a transaction-scoped advisory lock. A Postgres exclusion constraint (`btree_gist` on `tstzrange`) could do the room half. The instructor half would still need application code, because co-instructors live in another table. I kept one implementation, which also produces the "Room A busy 18:00–19:00 (Salsa)" reasons that generation has to report.
@@ -129,7 +128,7 @@ A trigger rejects every UPDATE, DELETE and TRUNCATE on this table.
 Very little:
 - `bookings.status` is the current status, even though it can be derived from the last `booking_events` row. Every list, count and filter needs it, and deriving it would mean a lateral join per booking. The service always writes the row and its event in the same transaction, so they can't drift.
 - `bookings.updated_at` duplicates the last event time, for cheap sorting.
-- The class's `default_*` values are copied onto each session at creation. That's intentional, not a cache: editing the class must not change sessions already scheduled.
+- The class's `default_*` values are copied onto each session at creation. That's intentional, because editing the class must not change sessions already scheduled.
 
 Pay is *not* stored. It is worked out from sessions and dated rates on every read, so correcting a session or a rate corrects the total. The cost is that a past month isn't frozen once it has been paid (see Decision 13).
 
@@ -141,7 +140,7 @@ That would be about 4k members, 20k sessions and 220k bookings per year (more af
 2. **The exact `count(*)` for "Showing 1–20 of N" and the status chips.** It runs three queries per page view over the filtered join. Fix: the trigram index first; then accept approximate counts past a threshold, or cache per-status counts.
 3. **OFFSET pagination.** Deep pages get slower. Fix: keyset pagination on `(created_at, id)`.
 4. **The dashboard's `at time zone` expressions on `starts_at` and `created_at`.** They defeat plain indexes. Fix: range predicates computed once (`starts_at >= $todayStartUtc and starts_at < $tomorrowStartUtc`), or expression indexes.
-5. **Correlated count subqueries in session lists.** One per row, fine for a day or a class. Fix: `GROUP BY` joins or a maintained `booked_count`, which the session lock already makes safe to maintain.
-6. **The single advisory lock for schedule changes.** It serialises all schedule edits studio-wide. Fine for one studio. For many studios, lock per room or instructor, or move to exclusion constraints.
+5. **Correlated count subqueries in session lists.** There's one per row, which is fine for a day or a class. Fix: `GROUP BY` joins or a maintained `booked_count`, which the session lock already makes safe to maintain.
+6. **The single advisory lock for schedule changes.** It serialises all schedule edits studio-wide. That's fine for one studio. With many studios, lock per room or instructor, or move to exclusion constraints.
 
 The booking lock is per session, so booking throughput scales with the number of sessions, not total load.

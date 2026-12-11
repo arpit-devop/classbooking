@@ -2,18 +2,18 @@
 
 ## Decision 1: Lock the session row for every capacity-changing operation
 
-- **Chose:** Book, cancel, auto-promote and capacity edits all start with `SELECT … FROM sessions WHERE id = $1 FOR UPDATE` inside a transaction. Then they count and write.
+- **Chose:** Book, cancel, auto-promote and capacity edits all start with `SELECT … FROM sessions WHERE id = $1 FOR UPDATE` inside a transaction, then count and write.
 - **Rejected:**
   - (a) counting and inserting without a lock: two requests both see one free spot, both insert Booked, and the room is over capacity;
   - (b) `SERIALIZABLE` isolation: correct, but callers must retry on serialization failures;
   - (c) a stored `booked_count` column with a CHECK: you still need the lock to keep it right, and it's one more thing to drift.
-- **Why:** The double-booking of the last spot is the first failure in the brief. A row lock makes concurrent requests queue per session, so the second one sees the first one's booking and is waitlisted. A test fires three requests at one remaining spot and asserts exactly one Booked.
+- **Why:** Double-booking the last spot is the first failure in the brief. A row lock makes concurrent requests queue per session, so the second one sees the first one's booking and is waitlisted. A test fires three requests at one remaining spot and asserts exactly one Booked.
 
 ## Decision 2: Booking history is append-only, enforced by a database trigger
 
 - **Chose:** A `booking_events` table, with a `BEFORE UPDATE OR DELETE` row trigger and a `BEFORE TRUNCATE` trigger that raise an exception. The API has no edit or delete endpoint for events. A correction is a new note.
-- **Rejected:** Relying on the absence of an endpoint. That only stops the UI; a future bug, a script, or a staff member with SQL access through the app's connection could still rewrite history. Also rejected: revoking UPDATE/DELETE grants. Neon's free tier gives one owner role, and owners bypass grants.
-- **Why:** The brief says nothing in the timeline can be edited "including by studio staff". A trigger makes that a property of the data, not of the UI. The only way history disappears is a full schema drop in the demo reset script.
+- **Rejected:** Relying on the absence of an endpoint. That only stops the UI; a future bug, a script, or a staff member with SQL access through the app's connection could still rewrite history. I also rejected revoking UPDATE/DELETE grants, because Neon's free tier gives one owner role and owners bypass grants.
+- **Why:** The brief says nothing in the timeline can be edited "including by studio staff". With a trigger, that holds whatever the UI does. History only disappears when the demo reset script drops the whole schema.
 
 ## Decision 3: Pages call services directly; mutations go through a JSON API
 
@@ -29,14 +29,14 @@
 - **Rejected:**
   - Auth.js credentials provider: its email/password mode is JWT-only and discouraged in its own docs;
   - stateless JWTs: you can't revoke them on logout, and a role change waits for expiry.
-- **Why:** About 80 lines that I can explain completely. Logout really ends the session, and a stolen database dump doesn't leak usable tokens.
+- **Why:** It's about 80 lines, and I can explain all of them. Logout really ends the session, and a stolen database dump doesn't leak usable tokens.
 
 ## Decision 5: Store a session's start as one `timestamptz`, not a date plus a time
 
 - **Chose:** `sessions.starts_at timestamptz`. The studio-local date and time are derived with one configured timezone (`NEXT_PUBLIC_STUDIO_TZ`, default Asia/Kolkata). "Today" and "this week" on the dashboard are computed in SQL with `at time zone`.
 - **Rejected:** Separate `date` and `time` columns, which is what my PRD originally specified.
-- **Why:** Overlap checks (`startA < endB && startB < endA`), "has this session started?" and sorting all need an instant. With separate columns every query rebuilt one, and every comparison with `now()` silently depended on the server's timezone. Vercel runs in UTC; the studio isn't.
-- **Later reversed:** The PRD (§4) had `date` + `start_time`. I switched before writing the schema, once I listed the queries that would touch the columns: overlap detection, "session started" for settlement, the dashboard's day and week buckets. Every one wanted a single instant. The cost is that the form and the generator convert local date + time with `fromZonedTime`. A test pins `studioInstant("2026-12-09","06:30")` to `01:00Z`.
+- **Why:** Overlap checks (`startA < endB && startB < endA`), "has this session started?" and sorting all need an instant. With separate columns every query rebuilt one, and every comparison with `now()` silently depended on the server's timezone. Vercel runs in UTC and the studio doesn't.
+- **Later reversed:** The PRD (§4) had `date` + `start_time`. I switched before writing the schema, once I listed the queries that would touch the columns: overlap detection, "session started" for settlement, the dashboard's day and week buckets. All of them needed a single instant. The cost is that the form and the generator convert local date + time with `fromZonedTime`. A test pins `studioInstant("2026-12-09","06:30")` to `01:00Z`.
 
 ## Decision 6: Recurring generation is partial-success, and conflict checks run under one advisory lock
 
@@ -62,7 +62,7 @@ I wrote these down because the brief leaves them open:
 
 - **Chose:** The `embedded-postgres` package, which downloads and runs a real Postgres 17 binary. That's the same major version as Neon, with no Docker.
 - **Rejected:** PGlite (Postgres compiled to WASM, running in-process). It's attractive because there's no server at all, but it serves one connection. The concurrency test for Decision 1 would pass trivially and prove nothing.
-- **Why:** The interesting behaviour lives in the database: row locks, the trigger, the partial unique index, `at time zone`. Tests have to exercise it for real.
+- **Why:** Row locks, the trigger, the partial unique index and `at time zone` all live in the database, so the tests have to run against a real one.
 
 ## Decision 9: Members see their waitlist place through a private link, not an account
 

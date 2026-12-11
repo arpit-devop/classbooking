@@ -18,10 +18,10 @@ I wrote a PRD first (problem, roles, domain model, booking state machine, API sk
 ## Order and why
 
 1. **Schema and the append-only trigger first.** Everything else depends on the data model, and the immutability rule is cheapest to get right before any code writes events.
-2. **The booking state machine and its concurrency, with tests, before any UI.** This is where the brief's real failures live: over-capacity, missed waitlist promotions, expired members booking. A pure `booking-rules.ts` plus integration tests against real Postgres let me prove the rules before a screen could hide a bug.
+2. **The booking state machine and its concurrency, with tests, before any UI.** The failures the brief describes happen here: over-capacity, missed waitlist promotions, expired members booking. A pure `booking-rules.ts` plus integration tests against real Postgres let me check the rules before any screen depended on them.
 3. **The remaining services, each with tests.**
 4. **Seed data.** It's deterministic and follows the same rules, so the UI had realistic numbers to render from the start.
-5. **API, then UI.** By then the UI was "show what the service returns" and "call the endpoint", so it went quickly.
+5. **API, then UI.** By then each screen only had to show what a service returned and call an endpoint.
 6. **Docs alongside.** Decisions were noted when they were made.
 7. **Stretch features last,** once all ten goals worked: room use, the public schedule, the waitlist link, admin accounts, instructor pay, then weekly bookings. I picked the ones that mostly read existing data or reuse an existing rule, so they couldn't break a core goal.
 8. **A security and code review at the end,** which led to the sign-in limit, the response headers, clearer errors for bad input, and removing duplicated rules.
@@ -40,4 +40,4 @@ The estimate was 12 hours. The actual total was approximately 10 to 11 hours. Th
 - A room management screen; the seed provides the rooms.
 - Real-time updates between two open browsers.
 - Keyset pagination and trigram search indexes. They're noted in `schema.md` as the first fixes at 100× data.
-- A drawer for booking detail (motion.md mentions one). It's a full page instead: simpler, and linkable.
+- A drawer for booking detail (motion.md mentions one). It's a full page instead, which is simpler and can be linked to.
