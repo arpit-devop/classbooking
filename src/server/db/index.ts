@@ -23,7 +23,7 @@ const globalForDb = globalThis as unknown as { __db?: Db };
 export function getDb(): Db {
   if (!globalForDb.__db) {
     const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
+    if (!url) throw new Error("DATABASE_URL is not set. Add it to .env.local, as described in SUBMISSION.md.");
     globalForDb.__db = createDb(url).db;
   }
   return globalForDb.__db;

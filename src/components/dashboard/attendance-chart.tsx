@@ -91,7 +91,7 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
               const current = i === weeks.length - 1;
               const pct = w.attended / max;
               return (
-                <div key={w.week} className="relative z-10 flex h-full flex-1 flex-col items-center justify-end gap-2">
+                <div key={w.week} className="relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
                   <div
                     className={cn(
                       "bar-grow flex w-9 max-w-full flex-col items-center rounded-full pt-1",
@@ -106,7 +106,8 @@ export function AttendanceChart({ weeks }: { weeks: { week: string; attended: nu
                       {w.attended}
                     </span>
                   </div>
-                  <span className="text-caption whitespace-nowrap opacity-90">
+                  {/* Eight dates don't fit side by side on a phone, so every other one is left out there. */}
+                  <span className={cn("text-caption whitespace-nowrap opacity-90", i % 2 === 0 && "max-sm:invisible")}>
                     {formatPlainDate(w.week).replace(/ \d{4}$/, "")}
                   </span>
                 </div>
