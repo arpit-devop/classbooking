@@ -61,10 +61,7 @@ export function LoginForm() {
             <button
               type="button"
               key={d.email}
-              onClick={() => {
-                setEmail(d.email);
-                setPassword("studio123");
-              }}
+              onClick={() => setEmail(d.email)}
               className="press rounded-full border border-border bg-surface px-3 py-1.5 text-caption font-semibold"
             >
               {d.label}: {d.email}

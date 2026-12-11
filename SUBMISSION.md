@@ -7,7 +7,7 @@
 
 ## Notes for the reviewer
 
-- Use the staff and instructor demo accounts on the login page. Each has a one-click fill button.
+- Use the staff and instructor demo accounts on the login page. Each has a button that fills in the email; the password is under Demo credentials below.
 - The app runs on Vercel with Neon Postgres. Neon's free tier suspends the database after about 5 minutes idle, so **the first request after a quiet period can take a few seconds** while it wakes.
 - The demo data is dated relative to the day it was seeded. It includes 8 weeks of history, 2 weeks ahead, expired and expiring members, full sessions with waitlists, and sessions earlier today still to be marked.
 - Good things to try:
