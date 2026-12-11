@@ -79,7 +79,19 @@ Password for the staff and instructor accounts: `studio123`. The live admin pass
 
 For a real studio, don't use the demo accounts. Run `db:migrate` in place of `db:reset`, then create the admin with `ADMIN_PASSWORD="<password>" npm run admin:create -- <email> "<name>"`.
 
-Local: `npm install`, `npm run db:dev` (leave it running), copy `.env.example` to `.env.local`, then `npm run db:reset`, `npm run dev`. Tests: `npm test`.
+### Running it locally
+
+1. `npm install`
+2. Create a file named `.env.local` with these two lines:
+
+   ```
+   DATABASE_URL=postgres://postgres:postgres@localhost:54329/classbooking
+   NEXT_PUBLIC_STUDIO_TZ=Asia/Kolkata
+   ```
+3. `npm run db:dev`, and leave it running. It starts a local Postgres, with no Docker needed.
+4. In a second terminal: `npm run db:reset`, then `npm run dev`, and open http://localhost:3000.
+
+Tests need step 3 running: `npm test`.
 
 ## How much time did you actually spend?
 
