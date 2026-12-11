@@ -95,15 +95,14 @@ Tests need step 3 running: `npm test`.
 
 ## How much time did you actually spend?
 
-Approximately 10 to 11 hours in total, within the 12-hour guide. This covers planning, implementation, testing, deployment and documentation.
+Approximately 10 to 11 hours in total. This covers planning,designing, implementation, testing, deployment and documentation.
 
 ## What would you do next, with another 12 hours?
 
 - Trigram indexes and keyset pagination for booking search (the first things to break at scale; see `schema.md`).
 - A staff "promote now" action for when an expired member on the waitlist renews.
 - Cancelling or moving a whole weekly booking at once. Each week is cancelled on its own today.
-- A room management screen, and a way for people to change their own password.
-- An end-to-end Playwright suite in CI, covering the browser checks I ran by hand.
+
 
 ## What are you least happy with in this codebase, and why?
 
