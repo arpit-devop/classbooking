@@ -79,7 +79,8 @@ export function AppShell({
           </Link>
 
           <nav aria-label="Main" className="order-3 w-full md:order-none md:mx-auto md:w-auto">
-            <ul className="flex items-center gap-2 overflow-x-auto rounded-full bg-white/5 p-1.5">
+            {/* relative: keeps the icon-only labels (sr-only is absolute) inside this scroll area on phones. */}
+            <ul className="relative flex items-center gap-2 overflow-x-auto rounded-full bg-white/5 p-1.5">
               {tabs.map((t) => {
                 const active = clicked ? clicked === t.href : isActive(pathname, t.href);
                 const Icon = t.icon;

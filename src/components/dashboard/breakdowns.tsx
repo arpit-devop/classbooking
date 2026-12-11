@@ -10,7 +10,7 @@ export function StatusBreakdown({ rows }: { rows: { status: string; n: number }[
   const counts = new Map(rows.map((r) => [r.status, r.n]));
   const total = rows.reduce((s, r) => s + r.n, 0);
   return (
-    <div>
+    <div className="pb-5">
       <div className="flex h-4 w-full overflow-hidden rounded-full bg-surface-muted" role="img"
         aria-label={ORDER.map((s) => `${statusLabel(s)} ${counts.get(s) ?? 0}`).join(", ")}>
         {ORDER.map((s) => {
