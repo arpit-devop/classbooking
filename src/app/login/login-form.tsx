@@ -56,8 +56,7 @@ export function LoginForm() {
       </Button>
 
       <div className="mt-4 rounded-md bg-surface-muted p-4">
-        <p className="text-overline text-ink-muted">Demo accounts · password studio123</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {DEMO.map((d) => (
             <button
               type="button"
